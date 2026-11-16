@@ -13,6 +13,10 @@
   a time: every Playwright run clears `test-results/`, which holds the
   e2e suite's live browser profile, so a second project started while
   e2e runs loses its storage and the restart describe fails.
+- `pnpm test:firefox` — the Firefox smoke suite (ADR-0020): Playwright's
+  runner, Puppeteer driving Firefox. Needs `pnpm build` first and
+  downloads Puppeteer's pinned Firefox on its first run. Kept out of
+  `pnpm check`; it also counts as a Playwright run, so run it alone.
 - `pnpm storybook` — dev server on 6006. Restart it after editing
   `.storybook/**` or shared CSS; the running server pins that
   configuration at startup and then serves stale code without warning.

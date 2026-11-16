@@ -108,8 +108,26 @@ Mozilla Add-ons blog, Bugzilla and playwright.dev:
   unless Firefox runs with `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`; with it,
   the page opens under the UUID pinned through the
   `extensions.webextensions.uuids` preference, its `browser.storage`
-  answers, and the navigation's load wait times out after 30 s.
-  Neither a browser restart nor screenshots were tried.
+  answers, and the navigation never reports itself finished, at
+  `domcontentloaded` or `load`. Neither a browser restart nor
+  screenshots were tried.
+- Further runs the same day, under the same conditions with that
+  variable set:
+  - Ctrl+T, Ctrl+N and Ctrl+W typed through `page.keyboard` reach
+    the page as trusted keydowns, and no tab opens or closes. Input
+    injected this way passes by Firefox's own shortcut handling, so
+    it cannot show what Firefox does with those keys when a person
+    presses them.
+  - `permissions.getAll()` lists `*://*/*` and `<all_urls>` as
+    origins. With `*://*/*` removed the content scripts still run;
+    with both removed neither runs, and the field is left as typed.
+    `permissions.request` then refuses to run outside a user input
+    handler.
+  - `commands.getAll()` lists both commands with an empty shortcut.
+  - On uninstall Firefox opens the survey address in a new tab. With
+    every proxy pointed at a closed local port, pages on 127.0.0.1
+    still load and the tab shows an error page whose `u` parameter
+    carries the requested address.
 - MV3 needs `browser_specific_settings.gecko.id` both for AMO and for
   self-distribution; AMO assigns none and checks that it is unique.
   The ID is email-like (`@name.developer` recommended) or a GUID in
@@ -141,6 +159,21 @@ Mozilla Add-ons blog, Bugzilla and playwright.dev:
   and in `scripts`, which Firefox runs. Chrome refuses an MV3
   manifest carrying `scripts` before Chrome 121, so the manifest sets
   `minimum_chrome_version` `"121"`.
+- `tests/firefox/`, run by `pnpm test:firefox`, tests the Firefox
+  build end to end. Playwright's runner hosts the tests and
+  Puppeteer drives Firefox through WebDriver BiDi. The suite checks
+  only what differs in Firefox: that the manifest installs, that both
+  content scripts start and a chord edits a field, the commands
+  Firefox lists, what removing the host permissions leaves, and the
+  survey address opened on uninstall. A behaviour the Chromium e2e
+  suite already covers is not repeated there. The suite stays out of
+  `pnpm check`; `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS` is set only in the
+  environment of the Firefox it launches; pnpm does not run
+  Puppeteer's install script, and `test:firefox` downloads the
+  Firefox that Puppeteer pins.
+- That split is reconsidered when `src/` holds more than three
+  Firefox-only branches, or when a bug seen only in Firefox reaches a
+  release.
 
 The questions below are open, and the record becomes Accepted only
 when every one has an answer.
@@ -149,9 +182,9 @@ when every one has an answer.
   withdrawn.
 - Which reserved chords Firefox lets a page or an extension take,
   and so which of ADR-0011, ADR-0012 and ADR-0017's bindings ship
-  for Firefox, and how.
-- How the Firefox build is tested end to end, since Playwright loads
-  extensions into Chromium only.
+  for Firefox, and how. The Firefox suite cannot answer this, since
+  its keys pass by the browser's shortcuts; a person pressing them
+  can.
 - Whether the build is listed on addons.mozilla.org, and how
   `release.yml` packages and signs it.
 
@@ -165,6 +198,11 @@ To be settled with the decision.
   both browsers keeps the permissions, content scripts and commands
   that `test/manifest.test.ts` pins in one place, and each browser
   ignores the other's background key in the versions supported.
+- Moving every Playwright suite to Puppeteer: it rewrites the e2e,
+  visual and storybook specs, about 4,100 lines with 76 screenshot
+  baselines, to reach one more browser.
+- Leaving Firefox untested by automation: a regression only Firefox
+  shows would surface only when someone tried the build by hand.
 
 ## Cost
 
