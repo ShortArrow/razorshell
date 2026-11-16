@@ -45,6 +45,52 @@ nothing about these, which the Chrome build depends on:
   and ADR-0018 adds the tutorial to the toolbar icon's menu with
   `contextMenus` in the `action` context.
 
+What Firefox provides for each, per MDN, Extension Workshop, the
+Mozilla Add-ons blog, Bugzilla and playwright.dev:
+
+- `world: "MAIN"` in `content_scripts` from Firefox 128 (MDN, Firefox
+  128 release notes, bug 1736575). No source states a restriction on
+  `run_at: "document_start"` or `all_frames` in that world.
+- A manifest carrying both `background.scripts` and
+  `background.service_worker` starts the background page from
+  Firefox 121, which runs `scripts`; Chrome ignores `scripts` from
+  Chrome 121 and runs the worker. MDN's `background` page recommends
+  specifying both.
+- From Firefox 127, host permissions in `host_permissions` and
+  `content_scripts` show in the install prompt and are granted on
+  install; new ones an update asks for are not shown (bug 1893232).
+  The user can revoke them at any time from about:addons.
+  `permissions.contains` tells whether they are held, and
+  `permissions.onRemoved` exists; no source says whether it fires on
+  a revocation from about:addons.
+- A `commands` entry on a key the browser uses can be declared, but
+  its handler is not called when the key is pressed (MDN `commands`).
+  Bug 1052569 stops pages overriding some tab and window shortcuts,
+  Ctrl+W among them; the current list, Ctrl+T and Ctrl+N included,
+  is in no source. A command may ship with no `suggested_key`, and
+  the user assigns one under Manage Extension Shortcuts in
+  about:addons.
+- The `action` menu context exists in MV3 from Firefox 109.
+  `runtime.setUninstallURL` exists from Firefox 47 and takes an
+  `http` or `https` URL of up to 1023 characters.
+- `data_collection_permissions` exists from Firefox 140 (Android 142).
+  AMO requires it of every extension created from 2025-11-03. Its
+  `required` list holds `none` or data categories, and
+  `technicalAndInteraction` can only be optional. The survey URL
+  carries the extension version in its query, which is data leaving
+  the add-on.
+- Playwright loads extensions into Chromium only. Firefox installs an
+  unpacked, unsigned extension temporarily through WebDriver BiDi's
+  `webExtension.install` from Firefox 138 (the command arrived in
+  137), and `web-ext run` loads one into a temporary profile without
+  driving it.
+- MV3 needs `browser_specific_settings.gecko.id` both for AMO and for
+  self-distribution; AMO assigns none and checks that it is unique.
+  The ID is email-like (`@name.developer` recommended) or a GUID in
+  braces. `web-ext sign` signs with AMO API keys, `--channel listed`
+  submits for listing and review, and the first listed version needs
+  `--amo-metadata`.
+
 ## Decision
 
 Not decided. Each question below is open, and the record becomes
