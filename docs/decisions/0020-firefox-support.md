@@ -94,11 +94,12 @@ Mozilla Add-ons blog, Bugzilla and playwright.dev:
 
 ## Decision
 
-- The oldest Firefox supported is 128, set as
-  `browser_specific_settings.gecko.strict_min_version` `"128.0"`.
-  `world: "MAIN"` in `content_scripts`, which `pagehook.js` needs,
-  arrives in 128, and 128.0 is also the oldest version that still
-  receives updates once ESR is set aside.
+- The oldest Firefox supported is 140, set as
+  `browser_specific_settings.gecko.strict_min_version` `"140.0"`.
+  `data_collection_permissions` is read from 140, and AMO requires
+  it of every new extension, so an older Firefox would install the
+  extension with its consent ignored. 140 also covers `world: "MAIN"`
+  in `content_scripts`, which `pagehook.js` needs from 128.
 - One `src/manifest.json` serves both browsers. Its `background`
   names `service.js` both as `service_worker`, which Chrome runs,
   and in `scripts`, which Firefox runs. Chrome refuses an MV3

@@ -38,7 +38,8 @@ describe("the shipped manifest", () => {
  * background as a service worker and ignores `scripts` from Chrome 121;
  * Firefox runs `scripts` and ignores `service_worker` from Firefox 121. Both
  * keys name the same file, and each browser's floor is stated so that an
- * older one is never offered a manifest it refuses or a world it lacks.
+ * older one is never offered a manifest it refuses or a consent it cannot
+ * read.
  */
 describe("the manifest both browsers read", () => {
   const crossBrowser = manifest as unknown as {
@@ -58,8 +59,8 @@ describe("the manifest both browsers read", () => {
     expect(crossBrowser.minimum_chrome_version).toBe("121");
   });
 
-  test("Firefox 128 is the oldest Firefox, the first with the main world", () => {
-    expect(crossBrowser.browser_specific_settings?.gecko?.strict_min_version).toBe("128.0");
+  test("Firefox 140 is the oldest Firefox, the first to read the data collection consent", () => {
+    expect(crossBrowser.browser_specific_settings?.gecko?.strict_min_version).toBe("140.0");
   });
 });
 
