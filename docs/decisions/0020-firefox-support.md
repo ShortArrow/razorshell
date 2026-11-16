@@ -4,7 +4,7 @@ Status: Draft
 
 ## Context
 
-razorshell is built, tested and shipped for Chrome only. `pnpm build`
+For Chrome, `pnpm build`
 writes one `dist/`, whose manifest is `src/manifest.json`;
 `tests/e2e/extension.spec.ts` loads that directory into Playwright's
 Chromium with `--load-extension`; `release.yml` zips it for the

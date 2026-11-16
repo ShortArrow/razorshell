@@ -178,7 +178,7 @@ test("the two reclaimed chords are commands Firefox ships with no key", async ()
 
 test("with both host permissions removed, neither script runs and the field keeps its text", async () => {
   const before = await extensionPage.evaluate(() => chrome.permissions.getAll());
-  expect(before.origins).toEqual(["*://*/*", "<all_urls>"]);
+  expect([...(before.origins ?? [])].sort()).toEqual(["*://*/*", "<all_urls>"]);
   await extensionPage.evaluate(() =>
     chrome.permissions.remove({ origins: ["*://*/*", "<all_urls>"] }),
   );
