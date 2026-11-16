@@ -94,14 +94,20 @@ Mozilla Add-ons blog, Bugzilla and playwright.dev:
 
 ## Decision
 
-Not decided. Each question below is open, and the record becomes
-Accepted only when every one has an answer.
+- The oldest Firefox supported is 128, set as
+  `browser_specific_settings.gecko.strict_min_version` `"128.0"`.
+  `world: "MAIN"` in `content_scripts`, which `pagehook.js` needs,
+  arrives in 128, and 128.0 is also the oldest version that still
+  receives updates once ESR is set aside.
+- One `src/manifest.json` serves both browsers. Its `background`
+  names `service.js` both as `service_worker`, which Chrome runs,
+  and in `scripts`, which Firefox runs. Chrome refuses an MV3
+  manifest carrying `scripts` before Chrome 121, so the manifest sets
+  `minimum_chrome_version` `"121"`.
 
-- The oldest Firefox supported, which sets whether `world: "MAIN"`
-  and the other APIs above are available.
-- How one source produces both manifests: one manifest carrying
-  both `background.service_worker` and `background.scripts`, or a
-  manifest per browser written at build time.
+The questions below are open, and the record becomes Accepted only
+when every one has an answer.
+
 - The extension ID, and the value of
   `data_collection_permissions` given ADR-0015's survey.
 - What the user sees when the host permission is not granted or is
@@ -120,7 +126,10 @@ To be settled with the decision.
 
 ## Alternatives rejected
 
-None yet.
+- A manifest per browser, written at build time: one file read by
+  both browsers keeps the permissions, content scripts and commands
+  that `test/manifest.test.ts` pins in one place, and each browser
+  ignores the other's background key in the versions supported.
 
 ## Cost
 
