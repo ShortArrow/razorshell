@@ -27,6 +27,11 @@ CHANGELOG does not carry, and only a check in the workflow stops it.
     `v*` tags. It downloads the zip and creates the GitHub Release.
     Rejecting the approval publishes nothing.
 - The person who approves first loads the build and tries it.
+  Once a Firefox build ships, that includes pressing in Firefox the
+  chords the browser keeps for itself, Ctrl+W, Ctrl+T and Ctrl+N, in
+  a text field and outside one: the Firefox suite's keys pass by the
+  browser's shortcuts and cannot show what Firefox does with them
+  (ADR-0020).
 - A tag is an ordinary step of cutting a release, taken without
   waiting on that check. A tag whose approval is rejected
   is removed with `git push --delete origin <tag>` and

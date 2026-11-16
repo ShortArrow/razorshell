@@ -171,6 +171,13 @@ Mozilla Add-ons blog, Bugzilla and playwright.dev:
   environment of the Firefox it launches; pnpm does not run
   Puppeteer's install script, and `test:firefox` downloads the
   Firefox that Puppeteer pins.
+- The suite runs in its own `firefox` job of `ci.yml`, on
+  ubuntu-latest, with `continue-on-error: true`, so a failure there
+  does not fail the run. The flag comes off, making the job required,
+  once the job has passed on five consecutive pushes to main; each
+  run's duration is read from those runs before then. The suite
+  waits on conditions only: the page's load event, and a reply from
+  the content script to the focus query the background worker sends.
 - That split is reconsidered when `src/` holds more than three
   Firefox-only branches, or when a bug seen only in Firefox reaches a
   release.
@@ -184,7 +191,7 @@ when every one has an answer.
   and so which of ADR-0011, ADR-0012 and ADR-0017's bindings ship
   for Firefox, and how. The Firefox suite cannot answer this, since
   its keys pass by the browser's shortcuts; a person pressing them
-  can.
+  can, and ADR-0019's check before a release has them pressed.
 - Whether the build is listed on addons.mozilla.org, and how
   `release.yml` packages and signs it.
 
