@@ -66,6 +66,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
+      "id": "@razorshell.shortarrow",
       "strict_min_version": "140.0"
     }
   },

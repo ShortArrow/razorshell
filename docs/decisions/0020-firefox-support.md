@@ -100,6 +100,10 @@ Mozilla Add-ons blog, Bugzilla and playwright.dev:
   it of every new extension, so an older Firefox would install the
   extension with its consent ignored. 140 also covers `world: "MAIN"`
   in `content_scripts`, which `pagehook.js` needs from 128.
+- The extension ID is `@razorshell.shortarrow`, set as
+  `browser_specific_settings.gecko.id`. Signing requires one and AMO
+  assigns none; this is the `@extension-name.developer-name` form
+  MDN recommends.
 - One `src/manifest.json` serves both browsers. Its `background`
   names `service.js` both as `service_worker`, which Chrome runs,
   and in `scripts`, which Firefox runs. Chrome refuses an MV3
@@ -109,7 +113,7 @@ Mozilla Add-ons blog, Bugzilla and playwright.dev:
 The questions below are open, and the record becomes Accepted only
 when every one has an answer.
 
-- The extension ID, and the value of
+- The value of
   `data_collection_permissions` given ADR-0015's survey.
 - What the user sees when the host permission is not granted or is
   withdrawn.
