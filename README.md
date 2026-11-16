@@ -25,6 +25,7 @@ Install it from the
 Then focus any text field and press `Ctrl` + `a`. The caret jumps to
 the start of the line. The options page has a test area that shows each
 chord's effect and the full keymap table.
+Razorshell needs Chrome 121 or later.
 
 To run a build the store does not carry yet, load it unpacked. Each
 release publishes a zip of the built extension on the
