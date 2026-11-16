@@ -95,7 +95,21 @@ Mozilla Add-ons blog, Bugzilla and playwright.dev:
   unpacked, unsigned extension temporarily through WebDriver BiDi's
   `webExtension.install` from Firefox 138 (the command arrived in
   137), and `web-ext run` loads one into a temporary profile without
-  driving it.
+  driving it. Puppeteer's `browser.installExtension` (from 24.8)
+  sends that command with the unpacked directory's path.
+- Run on 2026-11-16 with Puppeteer 25.17.0 and Firefox 159.0.1,
+  headless, on Windows, against the 0.0.10 `dist/` with this
+  manifest: `installExtension` installs it; on a page served from
+  127.0.0.1 the content script runs without a permission prompt, and
+  Ctrl+A then Ctrl+K typed through `page.keyboard` empty the field,
+  every keydown arriving with `isTrusted` true. Navigating to
+  `moz-extension://<uuid>/options.html` is refused over BiDi ("not
+  allowed in this context") and from page script ("Access ... denied")
+  unless Firefox runs with `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`; with it,
+  the page opens under the UUID pinned through the
+  `extensions.webextensions.uuids` preference, its `browser.storage`
+  answers, and the navigation's load wait times out after 30 s.
+  Neither a browser restart nor screenshots were tried.
 - MV3 needs `browser_specific_settings.gecko.id` both for AMO and for
   self-distribution; AMO assigns none and checks that it is unique.
   The ID is email-like (`@name.developer` recommended) or a GUID in
