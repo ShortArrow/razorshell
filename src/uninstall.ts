@@ -1,6 +1,6 @@
 /**
  * @file uninstall.ts
- * @brief The anonymous survey Chrome opens after Razorshell is uninstalled (ADR-0015).
+ * @brief The anonymous survey the browser opens after Razorshell is uninstalled (ADR-0015).
  *
  * Imported by the service worker alone. A module shared with the options
  * bundle would be hoisted into a chunk the worker must `import`, and the
@@ -15,12 +15,14 @@ const versionEntry = "entry.965640582";
 
 /**
  * @fn uninstallSurveyUrl
- * @brief The survey address with the version question already answered.
- * @param string version - The extension version being uninstalled
+ * @brief The survey address, with the version question already answered when one is given.
+ * @param string | undefined version - The extension version being uninstalled, or
+ *        undefined for the bare form
  * @return string
  */
-export function uninstallSurveyUrl(version: string): string {
+export function uninstallSurveyUrl(version: string | undefined): string {
   const url = new URL(formUrl);
+  if (version === undefined) return url.href;
   url.searchParams.set("usp", "pp_url");
   url.searchParams.set(versionEntry, version);
   return url.href;
@@ -34,13 +36,30 @@ export interface UninstallRuntime {
 }
 
 /**
+ * The part of `chrome.permissions` registration needs. Firefox's answer
+ * carries a `data_collection` key, Chrome's does not.
+ */
+export interface UninstallPermissions {
+  getAll: () => Promise<object>;
+}
+
+/**
  * @fn registerUninstallSurvey
- * @brief Point Chrome's uninstall page at the survey for the running version.
- * @details Chrome keeps the address across worker restarts, so registering on
- *          every start is harmless and keeps the version current after an update.
+ * @brief Point the browser's uninstall page at the survey for the running version.
+ * @details The browser keeps the address across worker restarts, so registering
+ *          on every start is harmless and keeps the version current after an
+ *          update. Under Firefox's data collection consent the manifest declares
+ *          that nothing is collected (ADR-0020), so there the version stays off
+ *          the address.
  * @param UninstallRuntime runtime - `chrome.runtime`
+ * @param UninstallPermissions permissions - `chrome.permissions`
  * @return Promise<void>
  */
-export async function registerUninstallSurvey(runtime: UninstallRuntime): Promise<void> {
-  await runtime.setUninstallURL(uninstallSurveyUrl(runtime.getManifest().version));
+export async function registerUninstallSurvey(
+  runtime: UninstallRuntime,
+  permissions: UninstallPermissions,
+): Promise<void> {
+  const underDataConsent = "data_collection" in (await permissions.getAll());
+  const version = underDataConsent ? undefined : runtime.getManifest().version;
+  await runtime.setUninstallURL(uninstallSurveyUrl(version));
 }

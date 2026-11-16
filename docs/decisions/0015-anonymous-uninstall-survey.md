@@ -22,6 +22,9 @@ with no permission.
   answer names the build the user left. src/uninstall.ts builds it.
 - The extension sends nothing itself: the version reaches the form only
   in the address Chrome opens, and only if the user submits.
+- Firefox opens the same form without the version: under its data
+  collection consent the extension declares that it collects nothing
+  (ADR-0020).
 
 ## Criteria
 

@@ -45,7 +45,13 @@ describe("the manifest both browsers read", () => {
   const crossBrowser = manifest as unknown as {
     background: { service_worker?: string; scripts?: string[] };
     minimum_chrome_version?: string;
-    browser_specific_settings?: { gecko?: { id?: string; strict_min_version?: string } };
+    browser_specific_settings?: {
+      gecko?: {
+        id?: string;
+        strict_min_version?: string;
+        data_collection_permissions?: { required: string[]; optional?: string[] };
+      };
+    };
   };
 
   test("the background runs service.js as Chrome's worker and as Firefox's script", () => {
@@ -65,6 +71,12 @@ describe("the manifest both browsers read", () => {
 
   test("Firefox knows the extension by a fixed ID, which signing requires", () => {
     expect(crossBrowser.browser_specific_settings?.gecko?.id).toBe("@razorshell.shortarrow");
+  });
+
+  test("Firefox is told the extension collects no data, required or optional", () => {
+    expect(crossBrowser.browser_specific_settings?.gecko?.data_collection_permissions).toEqual({
+      required: ["none"],
+    });
   });
 });
 

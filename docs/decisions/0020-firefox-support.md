@@ -115,6 +115,13 @@ Mozilla Add-ons blog, Bugzilla and playwright.dev:
   `browser_specific_settings.gecko.id`. Signing requires one and AMO
   assigns none; this is the `@extension-name.developer-name` form
   MDN recommends.
+- The manifest declares `data_collection_permissions`
+  `{ "required": ["none"] }`, and under Firefox's consent system,
+  detected by a `data_collection` key in `permissions.getAll()`, the
+  uninstall survey of ADR-0015 opens without the version prefilled.
+  No Mozilla source says whether an uninstall URL carrying the
+  version is collection, so the Firefox build sends none rather than
+  leave the question to review; Chrome keeps the prefilled version.
 - One `src/manifest.json` serves both browsers. Its `background`
   names `service.js` both as `service_worker`, which Chrome runs,
   and in `scripts`, which Firefox runs. Chrome refuses an MV3
@@ -124,8 +131,6 @@ Mozilla Add-ons blog, Bugzilla and playwright.dev:
 The questions below are open, and the record becomes Accepted only
 when every one has an answer.
 
-- The value of
-  `data_collection_permissions` given ADR-0015's survey.
 - What the user sees when the host permission is not granted or is
   withdrawn.
 - Which reserved chords Firefox lets a page or an extension take,

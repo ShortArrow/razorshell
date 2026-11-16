@@ -17,7 +17,7 @@ const runOperationMessage = "razorshell-run-operation";
 const disabledBadgeText = "✕";
 const disabledBadgeColor = "#b91c1c";
 
-void registerUninstallSurvey(chrome.runtime).catch(() => {});
+void registerUninstallSurvey(chrome.runtime, chrome.permissions).catch(() => {});
 registerTutorialMenu(chrome);
 
 chrome.action.onClicked.addListener((tab) => {
