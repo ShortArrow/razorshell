@@ -87,10 +87,38 @@ async function openExtensionPage(target: Page, file: string): Promise<void> {
   );
 }
 
-/** Loads the served page, waits for the content script, and types into the field. */
+/**
+ * The replies to the focus query the background worker sends, gathered from
+ * every tab. A content script answers only from the frame that holds focus,
+ * so an empty list after the page has loaded and its field is focused means
+ * no content script runs there.
+ */
+function focusReplies(): Promise<unknown[]> {
+  return extensionPage.evaluate(async () => {
+    const tabs = await chrome.tabs.query({});
+    const replies = await Promise.allSettled(
+      tabs.map((tab) => chrome.tabs.sendMessage(tab.id ?? -1, { type: "razorshell-focus-query" })),
+    );
+    return replies.flatMap((reply) =>
+      reply.status === "fulfilled" && reply.value !== undefined ? [reply.value] : [],
+    );
+  });
+}
+
+/** Loads the served page to its load event, brings it forward and focuses its field. */
+async function focusedField(): Promise<void> {
+  await page.goto(origin, { waitUntil: "load" });
+  await page.bringToFront();
+  await page.focus("#field");
+}
+
+/** Waits until the content script reports the field focused, then types into it. */
 async function freshField(text: string): Promise<void> {
-  await page.goto(origin, { waitUntil: "domcontentloaded" });
-  await delay(800);
+  await focusedField();
+  await until(
+    async () => ((await focusReplies()).length > 0 ? true : undefined),
+    "the content script to answer",
+  );
   await page.type("#field", text);
 }
 
@@ -183,7 +211,9 @@ test("with both host permissions removed, neither script runs and the field keep
     chrome.permissions.remove({ origins: ["*://*/*", "<all_urls>"] }),
   );
 
-  await freshField("hello world");
+  await focusedField();
+  expect(await focusReplies()).toEqual([]);
+  await page.type("#field", "hello world");
   await chord("a");
   await chord("k");
   expect(await fieldValue()).toBe("hello world");
