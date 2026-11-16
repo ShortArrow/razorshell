@@ -30,6 +30,7 @@ const unitProject = mergeConfig(
         "tests/playwright/**",
         "tests/e2e/**",
         "tests/storybook/**",
+        "tests/firefox/**",
       ],
       environment: "jsdom",
     },

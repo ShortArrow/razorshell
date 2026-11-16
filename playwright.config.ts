@@ -5,8 +5,10 @@
  * as one serial scenario over a shared browser, so it needs a timeout well
  * above the default. `visual` compares screenshots with animations frozen so
  * that daisyUI's loading-dots in the keymap capture mode does not make
- * baselines flaky. A single worker keeps the two suites from competing for
- * the browser and keeps the extension's storage writes ordered.
+ * baselines flaky. `firefox` hosts tests that drive Firefox through Puppeteer,
+ * since Playwright loads extensions into Chromium only. A single worker keeps
+ * the suites from competing for the browser and keeps the extension's storage
+ * writes ordered.
  */
 import { defineConfig } from "@playwright/test";
 
@@ -47,6 +49,11 @@ export default defineConfig({
       testDir: "tests/storybook",
       snapshotPathTemplate:
         "{testDir}/{testFileName}-snapshots/{arg}-{platform}{ext}",
+    },
+    {
+      name: "firefox",
+      testDir: "tests/firefox",
+      timeout: 120_000,
     },
   ],
 });
