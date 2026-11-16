@@ -52,3 +52,6 @@ how.
   icon's menu and advances on the field state each chord produces
 - [ADR-0019](0019-release-approval.md) — a release tag is checked and
   tested, and the release is published only once its owner approves
+- [ADR-0020](0020-firefox-support.md) — what a Firefox build of
+  razorshell supports, and how it is built, tested and shipped
+  (Draft)
