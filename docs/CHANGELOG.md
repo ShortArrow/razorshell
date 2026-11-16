@@ -6,6 +6,14 @@ Design rationale lives in [docs/decisions](decisions/README.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Requires Chrome 121 or later, the first to accept the manifest
+  that also names a Firefox background script. See
+  [ADR-0020](decisions/0020-firefox-support.md), "what a Firefox
+  build of razorshell supports, and how it is built, tested and
+  shipped".
+
 ## [0.0.10] - 2026-11-07
 
 ### Added
