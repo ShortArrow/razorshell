@@ -59,15 +59,15 @@ Mozilla Add-ons blog, Bugzilla and playwright.dev:
 - From Firefox 127, host permissions in `host_permissions` and
   `content_scripts` show in the install prompt and are granted on
   install; new ones an update asks for are not shown (bug 1893232).
-  The user can revoke them at any time from about:addons.
+  The user can grant or revoke any host permission at any time.
   `permissions.contains` tells whether they are held, and
   `permissions.onRemoved` exists; no source says whether it fires on
   a revocation from about:addons.
 - A `commands` entry on a key the browser uses can be declared, but
   its handler is not called when the key is pressed (MDN `commands`).
-  Bug 1052569 stops pages overriding some tab and window shortcuts,
-  Ctrl+W among them; the current list, Ctrl+T and Ctrl+N included,
-  is in no source. A command may ship with no `suggested_key`, and
+  Bug 1052569, a fixed meta bug, stops pages overriding core tab and
+  window shortcuts; it proposes reserving Ctrl+T, Ctrl+W and Ctrl+N,
+  and which of them the fix reserved is in no source read. A command may ship with no `suggested_key`, and
   the user assigns one under Manage Extension Shortcuts in
   about:addons.
 - The `action` menu context exists in MV3 from Firefox 109.
@@ -79,7 +79,8 @@ Mozilla Add-ons blog, Bugzilla and playwright.dev:
   `technicalAndInteraction` can only be optional. The survey URL
   carries the extension version in its query, which is data leaving
   the add-on.
-- Playwright loads extensions into Chromium only. Firefox installs an
+- Playwright loads extensions only into Chromium launched with a
+  persistent context. Firefox installs an
   unpacked, unsigned extension temporarily through WebDriver BiDi's
   `webExtension.install` from Firefox 138 (the command arrived in
   137), and `web-ext run` loads one into a temporary profile without
