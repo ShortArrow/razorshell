@@ -76,9 +76,20 @@ Mozilla Add-ons blog, Bugzilla and playwright.dev:
 - `data_collection_permissions` exists from Firefox 140 (Android 142).
   AMO requires it of every extension created from 2025-11-03. Its
   `required` list holds `none` or data categories, and
-  `technicalAndInteraction` can only be optional. The survey URL
-  carries the extension version in its query, which is data leaving
-  the add-on.
+  `technicalAndInteraction` can only be optional. An extension that
+  collects only optional data declares `"required": ["none"]`. The
+  user turns optional collection on or off in the install prompt (for
+  `technicalAndInteraction`) and in about:addons;
+  `permissions.contains` and `permissions.request` take
+  `data_collection`, and a `data_collection` key in
+  `permissions.getAll()`'s answer detects the consent system at
+  runtime. The add-on policies count as data transmission "any data
+  that is collected, used, transferred, shared, or handled outside of
+  the add-on or the local browser", and MDN describes
+  `setUninstallURL` as a way to "do analytics, or implement surveys";
+  no Mozilla source says whether an uninstall URL is collection. The
+  survey URL carries the extension version in its query, and Firefox
+  opens it whether or not the survey is answered.
 - Playwright loads extensions only into Chromium launched with a
   persistent context. Firefox installs an
   unpacked, unsigned extension temporarily through WebDriver BiDi's
