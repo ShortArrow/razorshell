@@ -4,6 +4,7 @@
   "version": "0.0.10",
   "description": "__MSG_description__",
   "default_locale": "en",
+  "minimum_chrome_version": "121",
   "permissions": [
     "storage",
     "contextMenus"
@@ -50,7 +51,10 @@
     "default_title": "Razorshell"
   },
   "background": {
-    "service_worker": "service.js"
+    "service_worker": "service.js",
+    "scripts": [
+      "service.js"
+    ]
   },
   "commands": {
     "unix_word_rubout": {
@@ -58,6 +62,11 @@
     },
     "transpose_chars": {
       "description": "__MSG_command_transpose_chars__"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "strict_min_version": "128.0"
     }
   },
   "host_permissions": [

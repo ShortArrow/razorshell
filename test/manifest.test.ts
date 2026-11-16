@@ -34,6 +34,36 @@ describe("the shipped manifest", () => {
 });
 
 /**
+ * One manifest serves Chrome and Firefox (ADR-0020). Chrome runs the
+ * background as a service worker and ignores `scripts` from Chrome 121;
+ * Firefox runs `scripts` and ignores `service_worker` from Firefox 121. Both
+ * keys name the same file, and each browser's floor is stated so that an
+ * older one is never offered a manifest it refuses or a world it lacks.
+ */
+describe("the manifest both browsers read", () => {
+  const crossBrowser = manifest as unknown as {
+    background: { service_worker?: string; scripts?: string[] };
+    minimum_chrome_version?: string;
+    browser_specific_settings?: { gecko?: { strict_min_version?: string } };
+  };
+
+  test("the background runs service.js as Chrome's worker and as Firefox's script", () => {
+    expect(crossBrowser.background).toEqual({
+      service_worker: "service.js",
+      scripts: ["service.js"],
+    });
+  });
+
+  test("Chrome 121 is the oldest Chrome, the first to ignore background scripts", () => {
+    expect(crossBrowser.minimum_chrome_version).toBe("121");
+  });
+
+  test("Firefox 128 is the oldest Firefox, the first with the main world", () => {
+    expect(crossBrowser.browser_specific_settings?.gecko?.strict_min_version).toBe("128.0");
+  });
+});
+
+/**
  * The store takes the listing's short description from the manifest's
  * `description`, resolved per locale, and refuses an upload whose text is
  * longer than 132 characters. The rejection arrives only at upload time, so
