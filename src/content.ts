@@ -14,13 +14,19 @@ import { loadUrlPolicy, subscribeUrlPolicy } from "./urlpolicy";
 import { UrlPolicy, resolveAction } from "./urlrules";
 import { createRichTextHint } from "./richtexthint";
 import { editableReclaimedOperation } from "./editableoperation";
+import {
+  focusQueryMessage,
+  inspectMessage,
+  inspectQueryEvent,
+  inspectResultEvent,
+  navigateEvent,
+  runOperationMessage,
+  stateMessage,
+  type FocusReply,
+  type RunReply,
+} from "./protocol";
 
 console.log("extension razorshell loaded");
-
-const inspectMessage = "razorshell-inspect";
-const stateMessage = "razorshell-state";
-const focusQueryMessage = "razorshell-focus-query";
-const runOperationMessage = "razorshell-run-operation";
 
 let enabled = true;
 let inspecting = false;
@@ -66,7 +72,7 @@ loadUrlPolicy({ migrate: window === window.top }).then(applyUrlPolicy).catch(con
 // This script lives as long as the page, so both subscriptions are held until
 // the frame goes away and the returned release functions are deliberately dropped.
 subscribeUrlPolicy(applyUrlPolicy);
-document.addEventListener("razorshell-navigate", reapplyUrlPolicy);
+document.addEventListener(navigateEvent, reapplyUrlPolicy);
 window.addEventListener("popstate", reapplyUrlPolicy);
 window.addEventListener("hashchange", reapplyUrlPolicy);
 loadContentEditableSetting().then(applyEditableSetting).catch(console.error);
@@ -145,8 +151,6 @@ function chordLabel(entry: Keymap): string {
   }).join("+");
 }
 
-const queryEvent = "razorshell-inspect-query";
-const resultEvent = "razorshell-inspect-result";
 const queryTimeout = 300;
 
 interface InspectReport {
@@ -179,13 +183,13 @@ function queryPageWorld(target: EventTarget): Promise<InspectReport> {
     const finish = (report: InspectReport) => {
       if (settled) return;
       settled = true;
-      document.removeEventListener(resultEvent, onResult);
+      document.removeEventListener(inspectResultEvent, onResult);
       resolve(report);
     };
     const onResult = (event: Event) => finish(parseReport((event as CustomEvent).detail));
-    document.addEventListener(resultEvent, onResult);
+    document.addEventListener(inspectResultEvent, onResult);
     setTimeout(() => finish(emptyReport), queryTimeout);
-    target.dispatchEvent(new CustomEvent(queryEvent, { bubbles: true, composed: true }));
+    target.dispatchEvent(new CustomEvent(inspectQueryEvent, { bubbles: true, composed: true }));
   });
 }
 
@@ -400,19 +404,19 @@ chrome.runtime.onMessage.addListener(
     if (message.type !== focusQueryMessage && message.type !== runOperationMessage) return;
     if (!ownsFocus()) return;
     if (message.type === focusQueryMessage) {
-      sendResponse({ textFieldFocused: focusedField() !== null, enabled });
+      sendResponse({ textFieldFocused: focusedField() !== null, enabled } satisfies FocusReply);
       return true;
     }
     const entry = message.operation === undefined ? undefined : reclaimedOperations[message.operation];
     const field = focusedField();
     if (!entry || !enabled || field === null) {
-      sendResponse({ ran: false });
+      sendResponse({ ran: false } satisfies RunReply);
       return true;
     }
     if (!entry.kill) noteForeignCommand();
     if (isTextField(field)) entry.run(field);
     else entry.editableRun(field);
-    sendResponse({ ran: true });
+    sendResponse({ ran: true } satisfies RunReply);
     return true;
   },
 );

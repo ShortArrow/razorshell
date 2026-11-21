@@ -9,11 +9,14 @@
 import { commandAction, type FocusState } from "./commandroute";
 import { registerUninstallSurvey } from "./uninstall";
 import { registerTutorialMenu } from "./tutorialmenu";
+import {
+  focusQueryMessage,
+  inspectMessage,
+  runOperationMessage,
+  stateMessage,
+  type FocusReply,
+} from "./protocol";
 
-const inspectMessage = "razorshell-inspect";
-const stateMessage = "razorshell-state";
-const focusQueryMessage = "razorshell-focus-query";
-const runOperationMessage = "razorshell-run-operation";
 const disabledBadgeText = "✕";
 const disabledBadgeColor = "#b91c1c";
 
@@ -56,7 +59,7 @@ chrome.runtime.onMessage.addListener(
 async function askFocus(tabId: number): Promise<FocusState> {
   try {
     const reply = (await chrome.tabs.sendMessage(tabId, { type: focusQueryMessage })) as
-      | { textFieldFocused?: boolean; enabled?: boolean }
+      | Partial<FocusReply>
       | undefined;
     return {
       textFieldFocused: reply?.textFieldFocused === true,

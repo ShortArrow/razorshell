@@ -3,7 +3,8 @@
  * @brief Runs in the page's own world to record which keydown listeners the
  *        page registers and which chords those listeners actually cancel during
  *        real typing, so the inspector reports observation rather than guesswork.
- *        No chrome.* API and no imports are available here.
+ *        No chrome.* API is available here; imports are bundled into the
+ *        script, so only modules that run nothing may be imported.
  *
  * The registry lives as long as the frame, so nothing in it may own a page
  * object. Every element the page ever put a keydown listener on would otherwise
@@ -16,6 +17,8 @@
  * forced from a test, so no assertion can tell a weak reference from a strong
  * one. Reviewers must check that part by reading it.
  */
+
+import { inspectQueryEvent, inspectResultEvent, navigateEvent } from "./protocol";
 
 /**
  * One keydown listener the page holds on a target, mirroring the platform's
@@ -41,8 +44,6 @@ interface ObservedChord {
   shift: boolean;
 }
 
-const queryEvent = "razorshell-inspect-query";
-const resultEvent = "razorshell-inspect-result";
 const sourceLimit = 5000;
 
 const registrations: Registration[] = [];
@@ -298,12 +299,10 @@ function respond(event: Event): void {
     sources: collectSources(event.target),
     observed: [...observed.values()],
   });
-  document.dispatchEvent(new CustomEvent(resultEvent, { detail }));
+  document.dispatchEvent(new CustomEvent(inspectResultEvent, { detail }));
 }
 
-document.addEventListener(queryEvent, respond, { capture: true });
-
-const navigateEvent = "razorshell-navigate";
+document.addEventListener(inspectQueryEvent, respond, { capture: true });
 
 type HistoryWrite = (data: unknown, unused: string, url?: string | URL | null) => void;
 
