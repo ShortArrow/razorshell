@@ -1,15 +1,14 @@
 import { loadContentEditableSetting, subscribeContentEditableSetting } from "./contenteditablesetting";
-import { analyzeHandlerSource } from "./handleranalysis";
 import { showToast } from "./inspecttoast";
 import { dispatchEditableKey, isEditableTarget, isTextField, keyEventHandling, resolveEventTarget } from "./keyhandling";
 import { clearRing, noteForeignCommand } from "./killring";
 import { clearYankRecord } from "./yank";
 import { forgetFocusValues, noteFocus, noteFocusElsewhere, noteWindowBlur } from "./revertline";
-import { keyChord } from "./keychord";
-import { Chord, boundEntries } from "./keymapmerge";
+import { boundEntries } from "./keymapmerge";
 import { getActiveKeymap, initKeymap } from "./keymapstore";
 import { getMessage } from "./languages";
-import { Keymap, TextField, operation } from "./operation";
+import { TextField, operation } from "./operation";
+import { emptyReport, parseReport, reportLines, type InspectReport } from "./inspectreport";
 import { loadUrlPolicy, subscribeUrlPolicy } from "./urlpolicy";
 import { UrlPolicy, resolveAction } from "./urlrules";
 import { createRichTextHint } from "./richtexthint";
@@ -142,36 +141,7 @@ function deepActiveElement(): Element | null {
   return active;
 }
 
-function chordLabel(entry: Keymap): string {
-  return keyChord({
-    key: entry.key,
-    ctrlKey: entry.ctrl === true,
-    altKey: entry.alt === true,
-    shiftKey: entry.shift === true,
-  }).join("+");
-}
-
 const queryTimeout = 300;
-
-interface InspectReport {
-  sources: string[];
-  observed: Chord[];
-}
-
-const emptyReport: InspectReport = { sources: [], observed: [] };
-
-function parseReport(detail: unknown): InspectReport {
-  if (typeof detail !== "string") return emptyReport;
-  try {
-    const parsed = JSON.parse(detail) as Partial<InspectReport>;
-    return {
-      sources: Array.isArray(parsed.sources) ? parsed.sources : [],
-      observed: Array.isArray(parsed.observed) ? parsed.observed : [],
-    };
-  } catch {
-    return emptyReport;
-  }
-}
 
 /**
  * Asks the page world what it has registered and observed for this element,
@@ -193,73 +163,9 @@ function queryPageWorld(target: EventTarget): Promise<InspectReport> {
   });
 }
 
-function sameChord(left: Chord, right: Chord): boolean {
-  return (
-    left.key === right.key &&
-    (left.ctrl === true) === (right.ctrl === true) &&
-    (left.alt === true) === (right.alt === true) &&
-    (left.shift === true) === (right.shift === true)
-  );
-}
-
-function entryChord(entry: Keymap): Chord {
-  return { key: entry.key, ctrl: entry.ctrl === true, alt: entry.alt === true, shift: entry.shift === true };
-}
-
-function entryLine(entry: Keymap): string {
-  return `${chordLabel(entry)} — ${entry.label}`;
-}
-
-function observedConflicts(observed: Chord[], keymap: Keymap[]): Keymap[] {
-  return keymap.filter((entry) => observed.some((chord) => sameChord(chord, entryChord(entry))));
-}
-
-interface StaticAnalysis {
-  conflicts: Keymap[];
-  unknown: number;
-}
-
-function chordKey(chord: Chord): string {
-  return `${chord.key} ${chord.ctrl === true} ${chord.alt === true} ${chord.shift === true}`;
-}
-
-function analyzeSources(sources: string[], keymap: Keymap[]): StaticAnalysis {
-  const chords = keymap.map(entryChord);
-  const hits = new Set<string>();
-  let unknown = 0;
-  for (const source of sources) {
-    const found = analyzeHandlerSource(source, chords);
-    if (found.length === 0) {
-      unknown += 1;
-      continue;
-    }
-    for (const chord of found) hits.add(chordKey(chord));
-  }
-  return {
-    conflicts: keymap.filter((entry) => hits.has(chordKey(entryChord(entry)))),
-    unknown,
-  };
-}
-
-function buildLines(report: InspectReport, keymap: Keymap[]): string[] {
-  const confirmed = observedConflicts(report.observed, keymap);
-  const { conflicts, unknown } = analyzeSources(report.sources, keymap);
-  const lines: string[] = [];
-  if (confirmed.length > 0) {
-    lines.push(getMessage("inspect_observed_title")());
-    for (const entry of confirmed) lines.push(entryLine(entry));
-  }
-  if (conflicts.length > 0) {
-    lines.push(getMessage("inspect_static_title")());
-    for (const entry of conflicts) lines.push(entryLine(entry));
-  }
-  if (unknown > 0) lines.push(`${getMessage("inspect_unknown_listeners")()}${unknown}`);
-  return lines;
-}
-
 async function inspectTarget(target: EventTarget): Promise<void> {
   const report = await queryPageWorld(target);
-  const lines = buildLines(report, boundEntries(getActiveKeymap()));
+  const lines = reportLines(report, boundEntries(getActiveKeymap()));
   if (lines.length === 0) {
     console.log("razorshell inspect: no conflicts", []);
     showToast(getMessage("inspect_no_conflicts")(), []);
