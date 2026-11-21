@@ -33,6 +33,22 @@ describe("parseReport", () => {
     expect(parseReport(JSON.stringify({ sources: "x", observed: {} }))).toEqual(emptyReport);
   });
 
+  test("a source that is not a string is dropped, the rest kept", () => {
+    const detail = JSON.stringify({ sources: [1, null, "(e)=>{}"], observed: [] });
+    expect(parseReport(detail)).toEqual({ sources: ["(e)=>{}"], observed: [] });
+  });
+
+  test("an observed chord that is not an object with a string key is dropped", () => {
+    const chord = { key: "k", ctrl: true };
+    const detail = JSON.stringify({ sources: [], observed: [null, 5, ["k"], { key: 3 }, chord] });
+    expect(parseReport(detail)).toEqual({ sources: [], observed: [chord] });
+  });
+
+  test("a report with malformed elements still yields toast lines", () => {
+    const detail = JSON.stringify({ sources: [1, "(e)=>{}"], observed: [null] });
+    expect(reportLines(parseReport(detail), [ctrlK])).toEqual(["<inspect_unknown_listeners>1"]);
+  });
+
   test("a well-formed report passes through", () => {
     const report = { sources: ["(e) => e.preventDefault()"], observed: [{ key: "k", ctrl: true }] };
     expect(parseReport(JSON.stringify(report))).toEqual(report);

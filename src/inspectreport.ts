@@ -21,19 +21,35 @@ export interface InspectReport {
 /** The report of a page with no hook, or one whose answer could not be read. */
 export const emptyReport: InspectReport = { sources: [], observed: [] };
 
+function isChord(value: unknown): value is Chord {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    typeof (value as { key?: unknown }).key === "string"
+  );
+}
+
+function elements<T>(value: unknown, keep: (element: unknown) => element is T): T[] {
+  return Array.isArray(value) ? value.filter(keep) : [];
+}
+
 /**
  * @fn parseReport
  * @brief Read the result event's detail, a JSON string, as a report.
+ * @details Any page script can dispatch the result event, so an element of the
+ *          wrong type is dropped rather than trusted: a source must be a string
+ *          and an observed chord an object with a string key.
  * @param unknown detail - The detail as the page delivered it
  * @return InspectReport - The empty report when the detail is not JSON text
  */
 export function parseReport(detail: unknown): InspectReport {
   if (typeof detail !== "string") return emptyReport;
   try {
-    const parsed = JSON.parse(detail) as Partial<InspectReport>;
+    const parsed = JSON.parse(detail) as { sources?: unknown; observed?: unknown } | null;
     return {
-      sources: Array.isArray(parsed.sources) ? parsed.sources : [],
-      observed: Array.isArray(parsed.observed) ? parsed.observed : [],
+      sources: elements(parsed?.sources, (element): element is string => typeof element === "string"),
+      observed: elements(parsed?.observed, isChord),
     };
   } catch {
     return emptyReport;
