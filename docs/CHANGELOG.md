@@ -20,6 +20,13 @@ Design rationale lives in [docs/decisions](decisions/README.md).
   inspector with listener sources or chords of the wrong type; those
   entries are left out instead of stopping the result from appearing.
 
+### Security
+
+- Vite 7.3.8, past GHSA-p4f5-76q4-ffq7: a dev server listening beyond
+  localhost, as Storybook's can, let another machine on the network
+  read files and run code. Vite is a development dependency, so the
+  shipped extension was unaffected.
+
 ## [0.0.10] - 2026-11-07
 
 ### Added
