@@ -1,11 +1,12 @@
 import { MessageDict, lookupMessage, normalizeLocale } from "./i18n";
+import { createCallbackList, onSyncKeyChange } from "./storagewatch";
 
 const languageKey = "language";
 const autoLanguage = "auto";
 
 let activeDict: MessageDict | undefined;
 let englishDict: MessageDict | undefined;
-const listeners = new Set<() => void>();
+const listeners = createCallbackList();
 let chromeListenerAttached = false;
 
 /**
@@ -56,10 +57,6 @@ async function loadDicts(locale: string | null): Promise<void> {
   }
 }
 
-function notifyListeners(): void {
-  for (const listener of [...listeners]) listener();
-}
-
 /**
  * @fn getLanguageSetting
  * @brief Read the stored language override.
@@ -88,10 +85,7 @@ export async function setLanguage(value: string): Promise<void> {
  *         initI18n stays for the page lifetime and fans out to this list.
  */
 export function onLanguageChange(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  return listeners.add(listener);
 }
 
 /**
@@ -102,15 +96,12 @@ export function onLanguageChange(listener: () => void): () => void {
 export async function initI18n(): Promise<void> {
   await loadDicts(normalizeLocale(await getLanguageSetting()));
   if (chromeListenerAttached) {
-    notifyListeners();
+    listeners.notify();
     return;
   }
   chromeListenerAttached = true;
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "sync") return;
-    const change = changes[languageKey];
-    if (!change) return;
-    const locale = normalizeLocale(change.newValue as string | undefined);
-    void loadDicts(locale).then(notifyListeners);
+  onSyncKeyChange(languageKey, (newValue) => {
+    const locale = normalizeLocale(newValue as string | undefined);
+    void loadDicts(locale).then(() => listeners.notify());
   });
 }
