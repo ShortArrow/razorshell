@@ -19,8 +19,8 @@ Design rationale lives in [docs/decisions](decisions/README.md).
 - Resolved the ten advisories `pnpm audit` listed, in cross-spawn,
   zod, ws, glob and minimatch; every one was in a development
   dependency, so the shipped extension was unaffected.
-  typescript-eslint 8.74, and an override pinning Storybook's
-  docgen-typescript plugin at 0.9.1, which drops glob.
+  Raised typescript-eslint to 8.74 and added an override pinning
+  Storybook's docgen-typescript plugin at 0.9.1, which drops glob.
 
 ## [0.0.10] - 2026-11-07
 
