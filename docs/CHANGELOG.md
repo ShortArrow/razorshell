@@ -14,6 +14,14 @@ Design rationale lives in [docs/decisions](decisions/README.md).
   build of razorshell supports, and how it is built, tested and
   shipped".
 
+### Security
+
+- Resolved the ten advisories `pnpm audit` listed, in cross-spawn,
+  zod, ws, glob and minimatch; every one was in a development
+  dependency, so the shipped extension was unaffected.
+  Raised typescript-eslint to 8.74 and added an override pinning
+  Storybook's docgen-typescript plugin at 0.9.1, which drops glob.
+
 ## [0.0.10] - 2026-11-07
 
 ### Added
