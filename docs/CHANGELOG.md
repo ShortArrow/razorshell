@@ -21,6 +21,10 @@ Design rationale lives in [docs/decisions](decisions/README.md).
   dependency, so the shipped extension was unaffected.
   Raised typescript-eslint to 8.74 and added an override pinning
   Storybook's docgen-typescript plugin at 0.9.1, which drops glob.
+- Vite 7.3.8, past GHSA-p4f5-76q4-ffq7: a dev server listening beyond
+  localhost, as Storybook's can, let another machine on the network
+  read files and run code. Vite is a development dependency, so the
+  shipped extension was unaffected.
 
 ## [0.0.10] - 2026-11-07
 
