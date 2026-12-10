@@ -49,6 +49,10 @@ export default defineConfig({
       testDir: "tests/storybook",
       snapshotPathTemplate:
         "{testDir}/{testFileName}-snapshots/{arg}-{platform}{ext}",
+      // A story that never leaves the preparing state fails at its first
+      // wait with nothing else to go on; the trace keeps its console and
+      // requests in the artifact CI uploads from test-results/.
+      use: { trace: "retain-on-failure" },
     },
     {
       name: "firefox",
