@@ -12,7 +12,7 @@
  * chrome listeners at all: after 50 subscribe/unsubscribe cycles the count is
  * asserted to stay at the handful registered at module init (bound: 4).
  */
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
 type StorageChange = { newValue?: unknown; oldValue?: unknown };
 type ChangeListener = (changes: Record<string, StorageChange>, area: string) => void;
@@ -147,6 +147,19 @@ async function settle(): Promise<void> {
   await Promise.resolve();
   await Promise.resolve();
 }
+
+/**
+ * The first import of a store's module graph in a worker transforms every file
+ * it reaches, about 2.4 s for keymapstore on an idle machine and past the 5 s
+ * test budget on a busy one. The transforms survive `vi.resetModules()`, so
+ * importing each store once here leaves the tests timing only the contract,
+ * while every test still evaluates its modules afresh.
+ */
+beforeAll(async () => {
+  installChromeStub();
+  for (const storeCase of storeCases) await storeCase.subscribe();
+  vi.unstubAllGlobals();
+}, 60_000);
 
 beforeEach(() => {
   vi.resetModules();
