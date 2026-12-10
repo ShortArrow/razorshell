@@ -245,6 +245,23 @@ describe.each(storeCases)("$name release contract", (storeCase) => {
 
     expect(stub.listeners.length).toBe(attached);
   });
+
+  /**
+   * keymapstore and languages attach their chrome listener in an init call
+   * rather than on subscribe, and a caller may init the same module more than
+   * once, as every keymap story does. The churn above never calls init twice.
+   */
+  test("50 more inits add no chrome.storage.onChanged listener", async () => {
+    const subscribe = await storeCase.subscribe();
+    subscribe(vi.fn())();
+    const attached = stub.listeners.length;
+
+    for (let cycle = 0; cycle < 50; cycle += 1) {
+      (await storeCase.subscribe())(vi.fn())();
+    }
+
+    expect(stub.listeners.length).toBe(attached);
+  });
 });
 
 describe("every store together", () => {
