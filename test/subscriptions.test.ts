@@ -12,7 +12,7 @@
  * chrome listeners at all: after 50 subscribe/unsubscribe cycles the count is
  * asserted to stay at the handful registered at module init (bound: 4).
  */
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
 type StorageChange = { newValue?: unknown; oldValue?: unknown };
 type ChangeListener = (changes: Record<string, StorageChange>, area: string) => void;
@@ -148,6 +148,19 @@ async function settle(): Promise<void> {
   await Promise.resolve();
 }
 
+/**
+ * The first import of a store's module graph in a worker transforms every file
+ * it reaches, about 2.4 s for keymapstore on an idle machine and past the 5 s
+ * test budget on a busy one. The transforms survive `vi.resetModules()`, so
+ * importing each store once here leaves the tests timing only the contract,
+ * while every test still evaluates its modules afresh.
+ */
+beforeAll(async () => {
+  installChromeStub();
+  for (const storeCase of storeCases) await storeCase.subscribe();
+  vi.unstubAllGlobals();
+}, 60_000);
+
 beforeEach(() => {
   vi.resetModules();
   stub = installChromeStub();
@@ -228,6 +241,23 @@ describe.each(storeCases)("$name release contract", (storeCase) => {
 
     for (let cycle = 0; cycle < 50; cycle += 1) {
       subscribe(vi.fn())();
+    }
+
+    expect(stub.listeners.length).toBe(attached);
+  });
+
+  /**
+   * keymapstore and languages attach their chrome listener in an init call
+   * rather than on subscribe, and a caller may init the same module more than
+   * once, as every keymap story does. The churn above never calls init twice.
+   */
+  test("50 more inits add no chrome.storage.onChanged listener", async () => {
+    const subscribe = await storeCase.subscribe();
+    subscribe(vi.fn())();
+    const attached = stub.listeners.length;
+
+    for (let cycle = 0; cycle < 50; cycle += 1) {
+      (await storeCase.subscribe())(vi.fn())();
     }
 
     expect(stub.listeners.length).toBe(attached);
