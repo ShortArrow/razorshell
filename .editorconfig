@@ -1,0 +1,28 @@
+root = true
+
+# Every hand-written text file in the repository already follows these.
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Written by their tools rather than by hand: the lockfile, Inkscape's SVGs,
+# Vite's template icon, build output and installed packages.
+[{pnpm-lock.yaml,image/*.svg,src/images/icon.svg,public/vite.svg,dist/**,storybook-static/**,node_modules/**}]
+charset = unset
+end_of_line = unset
+indent_style = unset
+indent_size = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+# The e2e page: its textarea and contenteditable text, line breaks included,
+# is what the tests type into and assert on.
+[testtarget.html]
+indent_style = unset
+indent_size = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
