@@ -35,7 +35,8 @@ export function boundEntries(keymap: Keymap[]): Keymap[] {
   return keymap.filter((entry) => entry.unassigned !== true);
 }
 
-function sameChord(left: Chord, right: Chord): boolean {
+/** Whether two chords name the same key with the same modifiers, absent meaning off. */
+export function sameChord(left: Chord, right: Chord): boolean {
   return (
     left.key === right.key &&
     (left.ctrl === true) === (right.ctrl === true) &&

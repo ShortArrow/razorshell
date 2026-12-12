@@ -3,6 +3,7 @@
  * @brief chrome.storage access for the url policy, including the one-shot legacy migration.
  */
 
+import { createCallbackList, onSyncKeyChange } from "./storagewatch";
 import { UrlPolicy, defaultUrlPolicy, migrateLegacyUrls } from "./urlrules";
 
 const policyKey = "urlPolicy";
@@ -41,21 +42,15 @@ export async function saveUrlPolicy(policy: UrlPolicy): Promise<void> {
   await chrome.storage.sync.set({ [policyKey]: policy });
 }
 
-type PolicyListener = (policy: UrlPolicy) => void;
-
-const listeners = new Set<PolicyListener>();
+const listeners = createCallbackList<UrlPolicy>();
 let chromeListenerAttached = false;
 
 function attachChromeListener(): void {
   if (chromeListenerAttached) return;
   chromeListenerAttached = true;
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "sync") return;
-    const change = changes[policyKey];
-    if (!change) return;
-    const policy = (change.newValue as UrlPolicy | undefined) ?? defaultUrlPolicy;
-    for (const listener of [...listeners]) listener(policy);
-  });
+  onSyncKeyChange(policyKey, (newValue) =>
+    listeners.notify((newValue as UrlPolicy | undefined) ?? defaultUrlPolicy),
+  );
 }
 
 /**
@@ -66,10 +61,7 @@ function attachChromeListener(): void {
  *         listener for the page lifetime and fans out to its own list, so
  *         repeated subscribe/unsubscribe cycles add nothing to chrome.
  */
-export function subscribeUrlPolicy(callback: PolicyListener): () => void {
+export function subscribeUrlPolicy(callback: (policy: UrlPolicy) => void): () => void {
   attachChromeListener();
-  listeners.add(callback);
-  return () => {
-    listeners.delete(callback);
-  };
+  return listeners.add(callback);
 }

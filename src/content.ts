@@ -1,26 +1,31 @@
 import { loadContentEditableSetting, subscribeContentEditableSetting } from "./contenteditablesetting";
-import { analyzeHandlerSource } from "./handleranalysis";
 import { showToast } from "./inspecttoast";
 import { dispatchEditableKey, isEditableTarget, isTextField, keyEventHandling, resolveEventTarget } from "./keyhandling";
 import { clearRing, noteForeignCommand } from "./killring";
 import { clearYankRecord } from "./yank";
 import { forgetFocusValues, noteFocus, noteFocusElsewhere, noteWindowBlur } from "./revertline";
-import { keyChord } from "./keychord";
-import { Chord, boundEntries } from "./keymapmerge";
+import { boundEntries } from "./keymapmerge";
 import { getActiveKeymap, initKeymap } from "./keymapstore";
 import { getMessage } from "./languages";
-import { Keymap, TextField, operation } from "./operation";
+import { TextField, operation } from "./operation";
+import { emptyReport, parseReport, reportLines, type InspectReport } from "./inspectreport";
 import { loadUrlPolicy, subscribeUrlPolicy } from "./urlpolicy";
 import { UrlPolicy, resolveAction } from "./urlrules";
 import { createRichTextHint } from "./richtexthint";
 import { editableReclaimedOperation } from "./editableoperation";
+import {
+  focusQueryMessage,
+  inspectMessage,
+  inspectQueryEvent,
+  inspectResultEvent,
+  navigateEvent,
+  runOperationMessage,
+  stateMessage,
+  type FocusReply,
+  type RunReply,
+} from "./protocol";
 
 console.log("extension razorshell loaded");
-
-const inspectMessage = "razorshell-inspect";
-const stateMessage = "razorshell-state";
-const focusQueryMessage = "razorshell-focus-query";
-const runOperationMessage = "razorshell-run-operation";
 
 let enabled = true;
 let inspecting = false;
@@ -66,7 +71,7 @@ loadUrlPolicy({ migrate: window === window.top }).then(applyUrlPolicy).catch(con
 // This script lives as long as the page, so both subscriptions are held until
 // the frame goes away and the returned release functions are deliberately dropped.
 subscribeUrlPolicy(applyUrlPolicy);
-document.addEventListener("razorshell-navigate", reapplyUrlPolicy);
+document.addEventListener(navigateEvent, reapplyUrlPolicy);
 window.addEventListener("popstate", reapplyUrlPolicy);
 window.addEventListener("hashchange", reapplyUrlPolicy);
 loadContentEditableSetting().then(applyEditableSetting).catch(console.error);
@@ -136,38 +141,7 @@ function deepActiveElement(): Element | null {
   return active;
 }
 
-function chordLabel(entry: Keymap): string {
-  return keyChord({
-    key: entry.key,
-    ctrlKey: entry.ctrl === true,
-    altKey: entry.alt === true,
-    shiftKey: entry.shift === true,
-  }).join("+");
-}
-
-const queryEvent = "razorshell-inspect-query";
-const resultEvent = "razorshell-inspect-result";
 const queryTimeout = 300;
-
-interface InspectReport {
-  sources: string[];
-  observed: Chord[];
-}
-
-const emptyReport: InspectReport = { sources: [], observed: [] };
-
-function parseReport(detail: unknown): InspectReport {
-  if (typeof detail !== "string") return emptyReport;
-  try {
-    const parsed = JSON.parse(detail) as Partial<InspectReport>;
-    return {
-      sources: Array.isArray(parsed.sources) ? parsed.sources : [],
-      observed: Array.isArray(parsed.observed) ? parsed.observed : [],
-    };
-  } catch {
-    return emptyReport;
-  }
-}
 
 /**
  * Asks the page world what it has registered and observed for this element,
@@ -179,83 +153,19 @@ function queryPageWorld(target: EventTarget): Promise<InspectReport> {
     const finish = (report: InspectReport) => {
       if (settled) return;
       settled = true;
-      document.removeEventListener(resultEvent, onResult);
+      document.removeEventListener(inspectResultEvent, onResult);
       resolve(report);
     };
     const onResult = (event: Event) => finish(parseReport((event as CustomEvent).detail));
-    document.addEventListener(resultEvent, onResult);
+    document.addEventListener(inspectResultEvent, onResult);
     setTimeout(() => finish(emptyReport), queryTimeout);
-    target.dispatchEvent(new CustomEvent(queryEvent, { bubbles: true, composed: true }));
+    target.dispatchEvent(new CustomEvent(inspectQueryEvent, { bubbles: true, composed: true }));
   });
-}
-
-function sameChord(left: Chord, right: Chord): boolean {
-  return (
-    left.key === right.key &&
-    (left.ctrl === true) === (right.ctrl === true) &&
-    (left.alt === true) === (right.alt === true) &&
-    (left.shift === true) === (right.shift === true)
-  );
-}
-
-function entryChord(entry: Keymap): Chord {
-  return { key: entry.key, ctrl: entry.ctrl === true, alt: entry.alt === true, shift: entry.shift === true };
-}
-
-function entryLine(entry: Keymap): string {
-  return `${chordLabel(entry)} — ${entry.label}`;
-}
-
-function observedConflicts(observed: Chord[], keymap: Keymap[]): Keymap[] {
-  return keymap.filter((entry) => observed.some((chord) => sameChord(chord, entryChord(entry))));
-}
-
-interface StaticAnalysis {
-  conflicts: Keymap[];
-  unknown: number;
-}
-
-function chordKey(chord: Chord): string {
-  return `${chord.key} ${chord.ctrl === true} ${chord.alt === true} ${chord.shift === true}`;
-}
-
-function analyzeSources(sources: string[], keymap: Keymap[]): StaticAnalysis {
-  const chords = keymap.map(entryChord);
-  const hits = new Set<string>();
-  let unknown = 0;
-  for (const source of sources) {
-    const found = analyzeHandlerSource(source, chords);
-    if (found.length === 0) {
-      unknown += 1;
-      continue;
-    }
-    for (const chord of found) hits.add(chordKey(chord));
-  }
-  return {
-    conflicts: keymap.filter((entry) => hits.has(chordKey(entryChord(entry)))),
-    unknown,
-  };
-}
-
-function buildLines(report: InspectReport, keymap: Keymap[]): string[] {
-  const confirmed = observedConflicts(report.observed, keymap);
-  const { conflicts, unknown } = analyzeSources(report.sources, keymap);
-  const lines: string[] = [];
-  if (confirmed.length > 0) {
-    lines.push(getMessage("inspect_observed_title")());
-    for (const entry of confirmed) lines.push(entryLine(entry));
-  }
-  if (conflicts.length > 0) {
-    lines.push(getMessage("inspect_static_title")());
-    for (const entry of conflicts) lines.push(entryLine(entry));
-  }
-  if (unknown > 0) lines.push(`${getMessage("inspect_unknown_listeners")()}${unknown}`);
-  return lines;
 }
 
 async function inspectTarget(target: EventTarget): Promise<void> {
   const report = await queryPageWorld(target);
-  const lines = buildLines(report, boundEntries(getActiveKeymap()));
+  const lines = reportLines(report, boundEntries(getActiveKeymap()));
   if (lines.length === 0) {
     console.log("razorshell inspect: no conflicts", []);
     showToast(getMessage("inspect_no_conflicts")(), []);
@@ -400,19 +310,19 @@ chrome.runtime.onMessage.addListener(
     if (message.type !== focusQueryMessage && message.type !== runOperationMessage) return;
     if (!ownsFocus()) return;
     if (message.type === focusQueryMessage) {
-      sendResponse({ textFieldFocused: focusedField() !== null, enabled });
+      sendResponse({ textFieldFocused: focusedField() !== null, enabled } satisfies FocusReply);
       return true;
     }
     const entry = message.operation === undefined ? undefined : reclaimedOperations[message.operation];
     const field = focusedField();
     if (!entry || !enabled || field === null) {
-      sendResponse({ ran: false });
+      sendResponse({ ran: false } satisfies RunReply);
       return true;
     }
     if (!entry.kill) noteForeignCommand();
     if (isTextField(field)) entry.run(field);
     else entry.editableRun(field);
-    sendResponse({ ran: true });
+    sendResponse({ ran: true } satisfies RunReply);
     return true;
   },
 );
