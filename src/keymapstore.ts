@@ -7,13 +7,14 @@
 import { defaultKeymap } from "./keymap";
 import { Chord, mergeKeymap } from "./keymapmerge";
 import { Keymap } from "./operation";
+import { createCallbackList, onSyncKeyChange } from "./storagewatch";
 
 const overridesKey = "keymapOverrides";
 
 export type KeymapOverrides = Record<string, Chord>;
 
 let guiOverrides: KeymapOverrides = {};
-const listeners = new Set<() => void>();
+const listeners = createCallbackList();
 let chromeListenerAttached = false;
 
 /**
@@ -34,10 +35,6 @@ export function getKeymapOverrides(): KeymapOverrides {
   return guiOverrides;
 }
 
-function notifyListeners(): void {
-  for (const listener of [...listeners]) listener();
-}
-
 async function loadOverrides(): Promise<void> {
   const data = await chrome.storage.sync.get({ [overridesKey]: {} }) as { keymapOverrides: KeymapOverrides };
   guiOverrides = data.keymapOverrides ?? {};
@@ -51,10 +48,7 @@ async function loadOverrides(): Promise<void> {
  *         initKeymap stays for the page lifetime and fans out to this list.
  */
 export function onKeymapChange(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  return listeners.add(listener);
 }
 
 /**
@@ -65,23 +59,20 @@ export function onKeymapChange(listener: () => void): () => void {
 export async function initKeymap(): Promise<void> {
   await loadOverrides();
   if (chromeListenerAttached) {
-    notifyListeners();
+    listeners.notify();
     return;
   }
   chromeListenerAttached = true;
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "sync") return;
-    const change = changes[overridesKey];
-    if (!change) return;
-    guiOverrides = (change.newValue as KeymapOverrides | undefined) ?? {};
-    notifyListeners();
+  onSyncKeyChange(overridesKey, (newValue) => {
+    guiOverrides = (newValue as KeymapOverrides | undefined) ?? {};
+    listeners.notify();
   });
 }
 
 async function writeOverrides(overrides: KeymapOverrides): Promise<void> {
   await chrome.storage.sync.set({ [overridesKey]: overrides });
   guiOverrides = overrides;
-  notifyListeners();
+  listeners.notify();
 }
 
 /**
