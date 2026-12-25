@@ -34,7 +34,7 @@ export function ThemeApp() {
       .catch((failure: unknown) => {
         setSaveError(failure instanceof Error ? failure.message : String(failure));
         // The page already wears `next`. Storage refused it, so the document
-        // and the toggle go back to the theme shown before, the last one it accepted.
+        // and the toggle go back to the theme shown before.
         setTheme(previous);
         applyTheme(previous);
       });
