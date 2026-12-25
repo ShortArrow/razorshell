@@ -5,6 +5,8 @@
  *        shortcuts.
  */
 
+import { createCallbackList, onSyncKeyChange } from "./storagewatch";
+
 const settingKey = "enableContentEditable";
 
 /**
@@ -27,21 +29,13 @@ export async function saveContentEditableSetting(value: boolean): Promise<void> 
   await chrome.storage.sync.set({ [settingKey]: value });
 }
 
-type SettingListener = (value: boolean) => void;
-
-const listeners = new Set<SettingListener>();
+const listeners = createCallbackList<boolean>();
 let chromeListenerAttached = false;
 
 function attachChromeListener(): void {
   if (chromeListenerAttached) return;
   chromeListenerAttached = true;
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "sync") return;
-    const change = changes[settingKey];
-    if (!change) return;
-    const value = change.newValue === true;
-    for (const listener of [...listeners]) listener(value);
-  });
+  onSyncKeyChange(settingKey, (newValue) => listeners.notify(newValue === true));
 }
 
 /**
@@ -52,10 +46,7 @@ function attachChromeListener(): void {
  *         listener for the page lifetime and fans out to its own list, so
  *         repeated subscribe/unsubscribe cycles add nothing to chrome.
  */
-export function subscribeContentEditableSetting(callback: SettingListener): () => void {
+export function subscribeContentEditableSetting(callback: (value: boolean) => void): () => void {
   attachChromeListener();
-  listeners.add(callback);
-  return () => {
-    listeners.delete(callback);
-  };
+  return listeners.add(callback);
 }
