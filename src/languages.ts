@@ -19,7 +19,7 @@ export async function getAcceptLanguage(): Promise<string[]> {
 
 /**
  * @reference https://developer.chrome.com/docs/extensions/reference/i18n/
- * @returns {Promise<string>} - Returns a promise that resolves to a string representing the UI language of the browser.
+ * @returns {string} - The browser's UI language.
  */
 export function getUILanguage(): string {
   return chrome.i18n.getUILanguage();
