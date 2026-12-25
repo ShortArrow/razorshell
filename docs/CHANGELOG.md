@@ -31,6 +31,10 @@ Design rationale lives in [docs/decisions](decisions/README.md).
   localhost, as Storybook's can, let another machine on the network
   read files and run code. Vite is a development dependency, so the
   shipped extension was unaffected.
+- postcss-selector-parser 7.2.1, past GHSA-67xj-gfww-g738: a crafted
+  selector parsed in quadratic time. Only the Tailwind typography
+  plugin uses it, on the project's own CSS at build time, so nothing
+  untrusted reached it.
 
 ## [0.0.10] - 2026-11-07
 
