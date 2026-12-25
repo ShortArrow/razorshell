@@ -14,6 +14,12 @@ Design rationale lives in [docs/decisions](decisions/README.md).
   build of razorshell supports, and how it is built, tested and
   shipped".
 
+### Fixed
+
+- Inspecting a field shows its result even when a page answers the
+  inspector with listener sources or chords of the wrong type; those
+  entries are left out instead of stopping the result from appearing.
+
 ### Security
 
 - Resolved the ten advisories `pnpm audit` listed, in cross-spawn,
