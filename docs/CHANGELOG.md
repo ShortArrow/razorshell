@@ -13,6 +13,10 @@ Design rationale lives in [docs/decisions](decisions/README.md).
   [ADR-0020](decisions/0020-firefox-support.md), "what a Firefox
   build of razorshell supports, and how it is built, tested and
   shipped".
+- Japanese tooltips call a kill 切り取り, as the store listing does,
+  and name a text field テキスト欄 throughout. The Japanese listing
+  now says rules apply in order and the inspector checks only your
+  own bindings.
 
 ### Fixed
 

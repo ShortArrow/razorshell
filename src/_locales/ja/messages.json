@@ -40,20 +40,20 @@
     "description": "Delete to the beginning of the line"
   },
   "yank": {
-    "message": "ヤンク(削除したテキストを貼り付け)",
+    "message": "ヤンク（切り取ったテキストを貼り戻す）",
     "description": "Yank (paste killed text)"
   },
   "yank_pop": {
-    "message": "ヤンクポップ(一つ前の削除テキストに切り替え)",
+    "message": "ヤンクポップ（一つ前に切り取ったテキストに切り替える）",
     "description": "Yank pop (cycle to the previous killed text)"
   },
   "kill_word": {
-    "message": "カーソルの後ろの単語を削除",
-    "description": "カーソルの後ろの単語を削除"
+    "message": "カーソルの後ろの単語を切り取る",
+    "description": "カーソルの後ろの単語を切り取る"
   },
   "backward_kill_word": {
-    "message": "カーソルの前の単語を削除",
-    "description": "カーソルの前の単語を削除"
+    "message": "カーソルの前の単語を切り取る",
+    "description": "カーソルの前の単語を切り取る"
   },
   "delete_char": {
     "message": "カーソルの後ろの1文字を削除",
@@ -68,8 +68,8 @@
     "description": "カーソルの前後の空白とタブを削除"
   },
   "revert_line": {
-    "message": "入力欄をフォーカスを得たときの内容に戻す",
-    "description": "入力欄をフォーカスを得たときの内容に戻す"
+    "message": "テキスト欄にフォーカスが移った時点の内容に戻す",
+    "description": "テキスト欄にフォーカスが移った時点の内容に戻す"
   },
   "undo": {
     "message": "元に戻す",
@@ -96,8 +96,8 @@
     "description": "カーソルの前後の単語を入れ替える"
   },
   "kill_whole_field": {
-    "message": "フィールド全体を削除してキルリングに載せる",
-    "description": "フィールド全体を削除してキルリングに載せる"
+    "message": "テキスト欄の内容をすべて削除してキルリングに載せる",
+    "description": "テキスト欄の内容をすべて削除してキルリングに載せる"
   },
   "accept_line": {
     "message": "行を確定: input ではフォームを送信、textarea では改行を挿入",
@@ -160,19 +160,19 @@
     "description": "Shows which rule this URL hits; the matching row is highlighted"
   },
   "inspect_mode_hint": {
-    "message": "検査するテキストボックスをクリック(Escで解除)",
+    "message": "検査するテキスト欄をクリック（Esc でキャンセル）",
     "description": "Click a text field to inspect (Esc to cancel)"
   },
   "inspect_observed_title": {
-    "message": "確定した競合(実際の入力で観測)",
+    "message": "確定した競合（実際の入力で観測）",
     "description": "Confirmed conflicts (observed from real input)"
   },
   "inspect_static_title": {
-    "message": "競合の可能性(ハンドラのコードから検出)",
+    "message": "競合の可能性（ハンドラのコードから検出）",
     "description": "Possible conflicts (found in handler code)"
   },
   "inspect_no_conflicts": {
-    "message": "このテキストボックスに競合するショートカットはありません",
+    "message": "このテキスト欄に競合するショートカットはありません",
     "description": "No conflicting shortcuts in this field"
   },
   "inspect_unknown_listeners": {
@@ -192,12 +192,12 @@
     "description": "Paste or choose a JSON settings file, then apply"
   },
   "command_unix_word_rubout": {
-    "message": "カーソルの前にある空白区切りの単語を削除 (readline C-w)",
-    "description": "カーソルの前にある空白区切りの単語を削除 (readline C-w)"
+    "message": "カーソルの前にある空白区切りの単語を切り取る（readline C-w）",
+    "description": "カーソルの前にある空白区切りの単語を切り取る（readline C-w）"
   },
   "command_transpose_chars": {
-    "message": "カーソル前後の文字を入れ替える (readline C-t)",
-    "description": "カーソル前後の文字を入れ替える (readline C-t)"
+    "message": "カーソル前後の文字を入れ替える（readline C-t）",
+    "description": "カーソル前後の文字を入れ替える（readline C-t）"
   },
   "tooltip_reclaimed": {
     "message": "Ctrl+W と Ctrl+T は Chrome の予約キーのため既定では割り当てられません。ショートカットのページで一度割り当ててください。テキスト欄の外ではこれまで通りタブが閉じ、タブが開きます",
