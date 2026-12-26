@@ -51,6 +51,9 @@ describe("parseSettings rejects @C1.7", () => {
   test("an unsupported version", () => {
     expectError('{"version":2}', "version");
   });
+  test("a missing version says it is missing rather than wrong", () => {
+    expectError('{"language":"ja"}', "version is required");
+  });
   test("an unknown top-level key, naming it", () => {
     expectError('{"version":1,"foo":true}', "foo");
   });
