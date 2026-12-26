@@ -20,7 +20,7 @@
  */
 // @vitest-environment jsdom
 import { describe, expect, test, beforeEach } from "vitest";
-import { applyYank, canYankPop, clearYankRecord } from "../src/yank";
+import { applyYank, applyYankPop, canYankPop, clearYankRecord } from "../src/yank";
 import { canYankPopField } from "../src/operation";
 import { dispatchKey } from "../src/keyhandling";
 import { defaultKeymap } from "../src/keymap";
@@ -112,5 +112,29 @@ describe("yank-pop verifies text and place @C1.15", () => {
 
     field.setSelectionRange(end + 1, end + 1);
     expect(canYankPop(field)).toBe(false);
+  });
+});
+
+describe("yank-pop refuses at its own door too @C1.15", () => {
+  test("U-y6 applyYankPop re-checks a stale record instead of trusting its caller", () => {
+    const field = makeInput("");
+    applyYank(field, "abc");
+    field.value = "ab";
+    field.setSelectionRange(2, 2);
+
+    expect(applyYankPop(field, "xyz")).toBe(false);
+    expect(field.value).toBe("ab");
+  });
+
+  test.each([
+    ["read-only", (field: HTMLInputElement) => (field.readOnly = true)],
+    ["disabled", (field: HTMLInputElement) => (field.disabled = true)],
+  ])("U-y7 a %s field refuses the pop even with a live record", (_name, lock) => {
+    const field = makeInput("");
+    applyYank(field, "abc");
+    lock(field);
+
+    expect(canYankPop(field)).toBe(true);
+    expect(canYankPopField(field)).toBe(false);
   });
 });

@@ -21,8 +21,9 @@ import type { TextField } from "./operation";
 /**
  * What the last yank put into a field, and where.
  *
- * The field is held weakly. A record outlives the yank only until the next
- * command, but nothing guarantees a next command: a page that removes the field
+ * The field is held weakly. A record stays until the next yank or pop, a failed pop or
+ * a URL-policy deny replaces or clears it, and none of those need ever come:
+ * a page that removes the field
  * — an SPA swapping a view, a dialog closing — would otherwise leave this module
  * pinning the detached element, and through it the subtree, for as long as the
  * frame lives. A strong reference here buys nothing, because a record whose

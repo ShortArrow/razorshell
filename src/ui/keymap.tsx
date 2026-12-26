@@ -39,13 +39,13 @@ function shortcutLabels(shortcut: string): string[] {
   return shortcut.split("+").map((part) => part.trim()).filter((part) => part !== "");
 }
 
-function ChipRow({ labels, testid }: { labels: string[]; testid?: string }) {
+function ChipRow({ labels, testid, overridden }: { labels: string[]; testid?: string; overridden?: boolean }) {
   return (
     <span className='flex items-center gap-1' data-testid={testid}>
       {labels.map((label, index) => (
         <span key={index} className='flex items-center gap-1'>
           {index > 0 ? <span>+</span> : null}
-          <kbd className='kbd text-base-content'>{label}</kbd>
+          <kbd className={overridden ? 'kbd text-primary' : 'kbd text-base-content'}>{label}</kbd>
         </span>
       ))}
     </span>
@@ -62,17 +62,7 @@ function chordLabels(entry: Chord): string[] {
 }
 
 function ChordView({ entry, testid, overridden }: { entry: Chord; testid?: string; overridden?: boolean }) {
-  const labels = chordLabels(entry);
-  return (
-    <span className='flex items-center gap-1' data-testid={testid}>
-      {labels.map((label, index) => (
-        <span key={index} className='flex items-center gap-1'>
-          {index > 0 ? <span>+</span> : null}
-          <kbd className={overridden ? 'kbd text-primary' : 'kbd text-base-content'}>{label}</kbd>
-        </span>
-      ))}
-    </span>
-  );
+  return <ChipRow labels={chordLabels(entry)} testid={testid} overridden={overridden} />;
 }
 
 function labelOf(id: string): string {

@@ -84,16 +84,12 @@ export const operation = {
     textinput.setSelectionRange(end, end);
   },
   deleteToEOL(textinput: TextField) {
-    const start = textinput.selectionStart;
-    const end = textinput.selectionEnd;
-    if (start == null || end == null) return;
-    kill(textinput, endOfLineRegion(textinput.value, start, end), "forward");
+    const region = regionAtSelection(textinput, endOfLineRegion);
+    if (region !== null) kill(textinput, region, "forward");
   },
   deleteToTOL(textinput: TextField) {
-    const start = textinput.selectionStart;
-    const end = textinput.selectionEnd;
-    if (start == null || end == null) return;
-    kill(textinput, topOfLineRegion(textinput.value, start, end), "backward");
+    const region = regionAtSelection(textinput, topOfLineRegion);
+    if (region !== null) kill(textinput, region, "backward");
   },
   /**
    * Inserts the newest ring entry at the caret. Reached only when `canYank` has
@@ -126,16 +122,12 @@ export const operation = {
     applyYankPop(textinput, text);
   },
   killWord(textinput: TextField) {
-    const start = textinput.selectionStart;
-    const end = textinput.selectionEnd;
-    if (start == null || end == null) return;
-    kill(textinput, forwardWordRegion(textinput.value, start, end), "forward");
+    const region = regionAtSelection(textinput, forwardWordRegion);
+    if (region !== null) kill(textinput, region, "forward");
   },
   backwardKillWord(textinput: TextField) {
-    const start = textinput.selectionStart;
-    const end = textinput.selectionEnd;
-    if (start == null || end == null) return;
-    kill(textinput, backwardWordRegion(textinput.value, start, end), "backward");
+    const region = regionAtSelection(textinput, backwardWordRegion);
+    if (region !== null) kill(textinput, region, "backward");
   },
   /**
    * Removes one grapheme ahead of the caret without telling the ring anything.
@@ -148,16 +140,12 @@ export const operation = {
    * line the user never had.
    */
   deleteChar(textinput: TextField) {
-    const start = textinput.selectionStart;
-    const end = textinput.selectionEnd;
-    if (start == null || end == null) return;
-    applyKillRegion(textinput, nextGraphemeRegion(textinput.value, start, end));
+    const region = regionAtSelection(textinput, nextGraphemeRegion);
+    if (region !== null) applyKillRegion(textinput, region);
   },
   backwardDeleteChar(textinput: TextField) {
-    const start = textinput.selectionStart;
-    const end = textinput.selectionEnd;
-    if (start == null || end == null) return;
-    applyKillRegion(textinput, previousGraphemeRegion(textinput.value, start, end));
+    const region = regionAtSelection(textinput, previousGraphemeRegion);
+    if (region !== null) applyKillRegion(textinput, region);
   },
   /**
    * Removes the spaces and tabs on both sides of the caret — readline's M-\.
@@ -253,10 +241,8 @@ export const operation = {
    * without entering the ring.
    */
   unixWordRubout(textinput: TextField) {
-    const start = textinput.selectionStart;
-    const end = textinput.selectionEnd;
-    if (start == null || end == null) return;
-    kill(textinput, unixWordRuboutRegion(textinput.value, start, end), "backward");
+    const region = regionAtSelection(textinput, unixWordRuboutRegion);
+    if (region !== null) kill(textinput, region, "backward");
   },
   /**
    * Swaps the two graphemes around the caret — readline's C-t, reached the same
@@ -363,6 +349,20 @@ function applyCaseEdit(
   }
   replaceRangeNatively(textinput, edit.start, edit.end, edit.text);
   textinput.setSelectionRange(edit.caret, edit.caret);
+}
+
+/**
+ * The region `regionOf` measures from the field's selection, or null when the
+ * field reports no selection.
+ */
+function regionAtSelection(
+  textinput: TextField,
+  regionOf: (value: string, start: number, end: number) => KillRegion,
+): KillRegion | null {
+  const start = textinput.selectionStart;
+  const end = textinput.selectionEnd;
+  if (start == null || end == null) return null;
+  return regionOf(textinput.value, start, end);
 }
 
 /**
