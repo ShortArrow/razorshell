@@ -154,6 +154,14 @@ describe("patternRejection guards what a rule may compile @C1.7", () => {
     ["a named group ending on a dot", "(?<host>\\w+\\.)+", null],
     ["a bounded outer quantifier", "(a+){2}", null],
     ["a repeated group with no inner quantifier", "(ab)+c", null],
+    ["an alternation in a repeated group whose body repeats", "(\\d+\\.|x\\.)+", repeatedGroup],
+    ["a repeat reached through a nested group", "((a+))+", repeatedGroup],
+    ["a nested repeating group followed by more", "((a+)b)+", repeatedGroup],
+    ["an open-ended counted outer quantifier", "(a+){2,}", repeatedGroup],
+    ["a bounded counted outer quantifier", "(a+){2,5}", null],
+    ["an open-ended count around labels ending on a dot", "(\\w+\\.){1,}", null],
+    ["a repeated lookahead whose body repeats", "(?=a+)+", repeatedGroup],
+    ["a lookbehind before a repeated repeating group", "(?<=a)(b+)+", repeatedGroup],
   ])("%s: %s", (_, pattern, expected) => {
     expect(patternRejection(pattern, "regex")).toBe(expected);
   });
