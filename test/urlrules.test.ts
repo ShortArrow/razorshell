@@ -173,6 +173,15 @@ describe("patternRejection guards what a rule may compile @C1.7", () => {
   test("a regex that does not compile is refused", () => {
     expect(patternRejection("(", "regex")).toBe("invalid regular expression");
   });
+  test.each([
+    ["a shorthand inside a class cannot match the separator", "([\\w]+\\.)+", null],
+    ["an escape in a class that may name the separator", "([\\x2e]+\\.)+", repeatedGroup],
+    ["a class range spanning the separator", "([+-/]+\\.)+", repeatedGroup],
+    ["a class range whose end is escaped", "([a-\\z]+\\.)+", repeatedGroup],
+    ["an escaped bracket inside a class", "([\\].]+\\.)+", repeatedGroup],
+  ])("%s: %s", (_, pattern, expected) => {
+    expect(patternRejection(pattern, "regex")).toBe(expected);
+  });
   test("a regex longer than 512 characters is refused", () => {
     expect(patternRejection("a".repeat(513), "regex")).toBe(tooLong);
   });
