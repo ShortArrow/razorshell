@@ -12,12 +12,7 @@ type Result = { kind: 'none' } | { kind: 'applied' } | { kind: 'error'; message:
 
 async function readSettings(): Promise<SettingsFile> {
   const data = await chrome.storage.sync.get(storedKeys) as Record<string, unknown>;
-  const settings: SettingsFile = { version: 1 };
-  for (const key of storedKeys) {
-    if (data[key] === undefined) continue;
-    Object.assign(settings, { [key]: data[key] });
-  }
-  return settings;
+  return { version: 1, ...storedEntries(data) };
 }
 
 function download(text: string, name: string): void {
@@ -29,14 +24,18 @@ function download(text: string, name: string): void {
   URL.revokeObjectURL(url);
 }
 
-function writableEntries(settings: SettingsFile): Record<string, unknown> {
-  const source = settings as unknown as Record<string, unknown>;
+/** The stored keys `source` holds a value for, and nothing else. */
+function storedEntries(source: Record<string, unknown>): Record<string, unknown> {
   const entries: Record<string, unknown> = {};
   for (const key of storedKeys) {
     if (source[key] === undefined) continue;
     entries[key] = source[key];
   }
   return entries;
+}
+
+function writableEntries(settings: SettingsFile): Record<string, unknown> {
+  return storedEntries(settings as unknown as Record<string, unknown>);
 }
 
 export function ConfigApp() {

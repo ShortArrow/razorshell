@@ -17,8 +17,8 @@ on the options page is written to `chrome.storage.sync`, takes effect
 in open tabs without a reload, survives a browser restart, and
 reports any write the browser refuses.
 
-Acceptance criterion: every suite named in the evidence table passes
-in CI (`.github/workflows/ci.yml`, jobs `check` and `snapshots`) on
+Acceptance criterion: every test tagged with a sub-claim (see
+Traceability) passes in CI (`.github/workflows/ci.yml`, jobs `check` and `snapshots`) on
 the commit under assessment.
 
 ## Assumptions
@@ -288,7 +288,7 @@ Frozen observations; each holds only for its date.
 
 ## Verification and validation
 
-The table above verifies: built as decided. Whether the decisions
+The tagged tests and the measurement records verify: built as decided. Whether the decisions
 are right — whether these bindings, first-match policy and a JSON
 file are what a vimmer wants — is validated only by use; the README's
 planned section is the current answer, not a test.
