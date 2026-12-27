@@ -187,12 +187,14 @@ export const operation = {
   moveToNextChar(textinput: TextField) {
     const position = textinput.selectionEnd;
     if (position == null || position === textinput.value.length) return;
-    textinput.setSelectionRange(position + 1, position + 1);
+    const { end } = nextGraphemeRegion(textinput.value, position, position);
+    textinput.setSelectionRange(end, end);
   },
   moveToPreviousChar(textinput: TextField) {
     const position = textinput.selectionEnd;
     if (position == null || position === 0) return;
-    textinput.setSelectionRange(position - 1, position - 1);
+    const { start } = previousGraphemeRegion(textinput.value, position, position);
+    textinput.setSelectionRange(start, start);
   },
   moveToEndOfWord(textinput: TextField) {
     const position = textinput.selectionEnd;
