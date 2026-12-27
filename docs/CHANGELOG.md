@@ -23,6 +23,9 @@ Design rationale lives in [docs/decisions](decisions/README.md).
 - Inspecting a field shows its result even when a page answers the
   inspector with listener sources or chords of the wrong type; those
   entries are left out instead of stopping the result from appearing.
+- Revert-line no longer records a password from a field the page
+  switched to `type="password"` after focus and back to text, as
+  ADR-0016 promised.
 
 ### Security
 

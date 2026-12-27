@@ -102,6 +102,18 @@ describe("the focus-time snapshot @C1.16", () => {
     expect(focusValue(el)).toBeUndefined();
   });
 
+  /** A page that renders a login box as text and switches it to password on focus. */
+  test("a field that turns password after its snapshot is not recorded once shown as text", () => {
+    const el = makeInput("");
+    noteFocus(el);
+    el.type = "password";
+    noteKeydown(el);
+    el.value = "hunter2";
+    el.type = "text";
+    noteFocus(el);
+    expect(focusValue(el)).toBe("");
+  });
+
   test("forgetting drops every snapshot", () => {
     const el = makeInput("kept");
     noteFocus(el);

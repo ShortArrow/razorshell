@@ -63,10 +63,13 @@ export function noteFocusElsewhere(): void {
 
 /**
  * Records the value on a keydown in a field that has no snapshot yet, which is
- * a field that took focus before the content script was listening. A keydown
+ * a field that took focus before the content script was listening. Every
+ * keydown notes a password field, snapshot or not, so a field switched to
+ * password after its focus is still never recorded once shown as text. A keydown
  * precedes the edit it causes, so the value read here is still the pre-edit one.
  */
 export function noteKeydown(field: TextField): void {
+  if (isPasswordField(field)) passwordFields.add(field);
   if (focusValues.has(field)) return;
   record(field);
 }
