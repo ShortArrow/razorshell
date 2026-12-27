@@ -20,6 +20,8 @@ Design rationale lives in [docs/decisions](decisions/README.md).
 
 ### Fixed
 
+- Ctrl+F and Ctrl+B step over a whole emoji or other grapheme
+  cluster, instead of parking the caret inside it.
 - Inspecting a field shows its result even when a page answers the
   inspector with listener sources or chords of the wrong type; those
   entries are left out instead of stopping the result from appearing.
