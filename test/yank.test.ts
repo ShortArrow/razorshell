@@ -138,3 +138,17 @@ describe("yank-pop refuses at its own door too @C1.15", () => {
     expect(canYankPopField(field)).toBe(false);
   });
 });
+
+describe("behaviour K8: a yank replaces the selection", () => {
+  test.each(["input", "textarea"] as const)(
+    "given a selection in a %s, when Ctrl+Y, then the yanked text replaces it",
+    (tag) => {
+      const el = document.createElement(tag);
+      el.value = "keep OLD keep";
+      el.setSelectionRange(5, 8);
+      applyYank(el, "NEW");
+      expect(el.value).toBe("keep NEW keep");
+      expect(el.selectionStart).toBe(8);
+    },
+  );
+});

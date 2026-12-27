@@ -240,3 +240,25 @@ describe("the opt-in entries ship unassigned @C1.19", () => {
     expect(byId("open_line").ringRole).toBeUndefined();
   });
 });
+
+describe("behaviour K18: accept line submits from every text input type", () => {
+  test.each([
+    ["search", "query"],
+    ["url", "https://example.com/"],
+    ["tel", "0123"],
+  ])(
+    "given a %s input holding a valid value in a form, when accept line, then the form submits",
+    (type, value) => {
+      const form = document.createElement("form");
+      const el = makeInput(value, value.length);
+      el.type = type;
+      form.appendChild(el);
+      document.body.appendChild(form);
+      const submitted = vi.fn((event: Event) => event.preventDefault());
+      form.addEventListener("submit", submitted);
+      operation.acceptLine(el);
+      expect(submitted).toHaveBeenCalledTimes(1);
+      form.remove();
+    },
+  );
+});
