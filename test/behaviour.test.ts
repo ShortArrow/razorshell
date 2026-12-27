@@ -17,7 +17,10 @@
  * - row ids are unique.
  *
  * What it cannot tie: that a row's Then is what the pinned test asserts. A
- * pin proves only that the named test exists.
+ * pin proves only that the named file, or text in it, exists; a whole-file
+ * pin survives the removal of the one test that mattered. An unassigned
+ * command is found by its label anywhere in the rows, so a row that only
+ * mentions it in passing counts as covering it.
  */
 import { describe, expect, test } from "vitest";
 import fs from "node:fs";
@@ -45,9 +48,13 @@ function splitCells(line: string): string[] {
     .map((cell) => cell.trim().replace(/\\\|/g, "|").replace(/\\\\/g, "\\"));
 }
 
-const rows: Row[] = table
+/** Every table line but the header and separator rows. */
+const rowLines = table
   .split("\n")
-  .filter((line) => /^\|\s*[A-Z]\d+\s*\|/.test(line))
+  .filter((line) => line.trimStart().startsWith("|"))
+  .filter((line) => !/^\|\s*#\s*\|/.test(line) && !/^\|[\s|:-]+\|$/.test(line.trim()));
+
+const rows: Row[] = rowLines
   .map((line) => {
     const cells = splitCells(line);
     return { id: cells[0], cells, pinned: cells[4], today: cells[5] };
@@ -61,16 +68,39 @@ function pins(pinned: string): { file: string; text?: string }[] {
   });
 }
 
-function chordName(chord: { ctrl?: boolean; alt?: boolean; key: string }): string {
+const modifierOrder = ["Ctrl", "Alt", "Shift", "Meta"];
+
+function chordName(chord: { ctrl?: boolean; alt?: boolean; shift?: boolean; meta?: boolean; key: string }): string {
   const key = chord.key.length === 1 ? chord.key.toUpperCase() : chord.key;
-  return `${chord.ctrl === true ? "Ctrl+" : ""}${chord.alt === true ? "Alt+" : ""}${key}`;
+  const held = [chord.ctrl, chord.alt, chord.shift, chord.meta];
+  return [...modifierOrder.filter((_, i) => held[i] === true), key].join("+");
 }
 
-const chordPattern = /\b(?:Ctrl|Alt)\+(?:Backspace|\\|[^\s,;.)]|[.,;)](?=[\s|]))/g;
+/** Any modifier chord written in prose, whole, in any case or modifier order. */
+const chordPattern = /(?<![\w+])(?:(?:ctrl|alt|shift|meta|cmd|control|option)\+)+(?:[a-z][a-z0-9]*|[^\sa-z0-9])(?=[\s|,;)]|\.(?:\s|$)|$)/gi;
+
+/** A written chord in the form `chordName` produces. */
+function normalizeChord(written: string): string {
+  const parts = written.split(/\+(?=.)/);
+  const key = parts.pop() as string;
+  const modifiers = parts.map((part) => part[0].toUpperCase() + part.slice(1).toLowerCase());
+  const ordered = modifierOrder.filter((modifier) => modifiers.includes(modifier));
+  const unknown = modifiers.filter((modifier) => !modifierOrder.includes(modifier));
+  return [...ordered, ...unknown, key.length === 1 ? key.toUpperCase() : key].join("+");
+}
+
+const pinRoots = [/^test\/[^/]+\.test\.ts$/, /^tests\/.+\.spec\.ts$/, /^src\/ui\/[^/]+\.stories\.tsx$/];
 
 describe("docs/behaviour.md stays tied to the code", () => {
   test("the table has rows", () => {
     expect(rows.length).toBeGreaterThan(0);
+  });
+
+  test("every table row has an id and six cells", () => {
+    const malformed = rows
+      .filter((row) => !/^[A-Z]\d+$/.test(row.id) || row.cells.length !== 6)
+      .map((row) => row.cells.join(" | "));
+    expect(malformed).toEqual([]);
   });
 
   test("row ids are unique", () => {
@@ -83,7 +113,8 @@ describe("docs/behaviour.md stays tied to the code", () => {
     for (const row of rows) {
       for (const pin of pins(row.pinned)) {
         const file = path.join(repoRoot, pin.file);
-        if (!fs.existsSync(file)) broken.push(`${row.id}: ${pin.file} does not exist`);
+        if (!pinRoots.some((root) => root.test(pin.file))) broken.push(`${row.id}: ${pin.file} is not a test or story file`);
+        else if (!fs.existsSync(file) || !fs.statSync(file).isFile()) broken.push(`${row.id}: ${pin.file} does not exist`);
         else if (pin.text !== undefined && !fs.readFileSync(file, "utf8").includes(pin.text))
           broken.push(`${row.id}: ${pin.file} has no "${pin.text}"`);
       }
@@ -93,7 +124,7 @@ describe("docs/behaviour.md stays tied to the code", () => {
 
   test("a row reading yes has a pin, and a row without pins does not read yes", () => {
     const wrong = rows
-      .filter((row) => /^yes\b/.test(row.today) && pins(row.pinned).length === 0)
+      .filter((row) => /^yes\b/i.test(row.today) && pins(row.pinned).length === 0)
       .map((row) => row.id);
     expect(wrong).toEqual([]);
   });
@@ -119,10 +150,9 @@ describe("docs/behaviour.md stays tied to the code", () => {
       ...browserChords.map((chord) => chordName(chord.chord)),
     ]);
     const unknown = rows.flatMap((row) =>
-      row.cells
-        .slice(1, 4)
+      [...row.cells.slice(1, 4), row.today]
         .flatMap((cell) => cell.match(chordPattern) ?? [])
-        .filter((chord) => !defaults.has(chord))
+        .filter((chord) => !defaults.has(normalizeChord(chord)))
         .map((chord) => `${row.id}: ${chord}`),
     );
     expect(unknown).toEqual([]);

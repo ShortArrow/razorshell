@@ -12,7 +12,8 @@ specified but nobody has yet looked.
 `test/behaviour.test.ts` fails when a pin stops resolving, when a row
 reads yes without a pin, when a registered command or default chord is
 missing from the table, or when the table writes a chord that is not a
-default. It cannot check that a pinned test asserts the row's Then.
+default. It cannot check that a pinned test asserts the row's Then,
+nor that a whole-file pin still holds the test that mattered.
 
 ## Each command
 
@@ -41,14 +42,14 @@ default. It cannot check that a pinned test asserts the row's Then.
 | K6 | text in a field | the user presses Alt+F or Alt+B | the caret lands on the word edge ADR-0013 defines | `test/endofword.test.ts`, `test/topofword.test.ts` (pure functions only) | yes |
 | K7 | a non-empty selection | the user presses a motion chord | the selection collapses to the stated edge | none | undecided |
 | K8 | a non-empty selection | the user presses Ctrl+Y | the yanked text replaces the selection | none (e2e only for a collapsed caret) | unchecked |
-| K9 | a kill or a case change just ran | the user presses Ctrl+_ or Ctrl+/, or the browser's own undo | the field returns to its state before it | `tests/e2e/extension.spec.ts` (Ctrl+_ and Ctrl+/ after a kill; the browser's undo after Alt+U) | yes for those; Alt+L, Alt+C, Alt+T unpinned |
+| K9 | a kill or a case change just ran | the user presses Ctrl+Shift+_ or Ctrl+/, or the browser's own undo | the field returns to its state before it | `tests/e2e/extension.spec.ts` (Ctrl+Shift+_ and Ctrl+/ after a kill; the browser's undo after Alt+U) | yes for those; Alt+L, Alt+C, Alt+T unpinned |
 | K10 | IME composition in progress | the user presses a bound chord | the chord reaches the IME, the field is untouched | `test/hardening.test.ts`, `test/richtexthint.test.ts` | yes |
 | K11 | IME composition in progress | the user presses Ctrl+W or Ctrl+T | the field is untouched | none | undecided: the browser-command path does not check composition |
 | K12 | a script on the page dispatches a key event | — | razorshell does nothing | `tests/e2e/extension.spec.ts: synthetic key events are ignored` | yes |
 | K13 | the page has already called preventDefault on the key | the user presses a bound chord | — | none | undecided: no ADR says |
 | K14 | the field has a maxlength shorter than the yanked text | the user presses Ctrl+Y | the field holds at most maxlength characters | none | unchecked |
 | K15 | an open shadow root holding an input | the user presses Ctrl+K | the text after the caret is killed | none (e2e for rubout only) | unchecked |
-| K16 | the ring holds ten entries | the user presses Ctrl+Y then Alt+Y eleven times | the field cycles back to the first entry | `test/killring.test.ts` (state only) | yes |
+| K16 | the ring holds ten entries | the user presses Ctrl+Y then Alt+Y eleven times | the ring cycles back to the newest entry | `test/killring.test.ts` (the ring's state, not the field) | yes |
 | K17 | a textarea with several lines | the user runs kill whole field | the whole multi-line value goes onto the ring | `test/optin.test.ts` (an input only) | unchecked |
 | K18 | a search, url or tel input in a form | the user runs accept line | the form submits | `test/optin.test.ts` (type text only) | unchecked |
 
@@ -56,7 +57,7 @@ default. It cannot check that a pinned test asserts the row's Then.
 
 | # | Given | When | Then | Pinned | Today |
 |---|---|---|---|---|---|
-| R1 | rich-text support off | the user presses a chord in a contenteditable | the page's own behaviour runs | `test/hardening.test.ts` | yes |
+| R1 | rich-text support off | the user presses a chord in a contenteditable | the page's own behaviour runs | `test/hardening.test.ts` (only that the setting starts off) | unchecked |
 | R2 | rich-text support on | the user presses Ctrl+A, Ctrl+E, Ctrl+K, Ctrl+Y, Alt+\ or Alt+T | the caret or text changes as in a plain field | `tests/e2e/extension.spec.ts` | yes |
 | R3 | rich-text support on | the user presses Ctrl+F, Ctrl+B, Alt+F or Alt+B | the caret moves as in a plain field | none | unchecked |
 
@@ -76,7 +77,7 @@ default. It cannot check that a pinned test asserts the row's Then.
 | S2 | the browser refuses a write | the user saves any section | the section shows the refusal and shows what is really stored | `src/ui/config.stories.tsx: SaveFailure`, `src/ui/keymap.stories.tsx: SaveFailure`, `src/ui/language.stories.tsx: SaveFailure`, `src/ui/richtext.stories.tsx: SaveFailure`, `src/ui/theme.stories.tsx: SaveFailure`, `src/ui/url.stories.tsx: SaveFailure` | yes |
 | S3 | a settings file that is valid, invalid, partial or over the sync quota | the user imports it | a valid file applies whole; anything else changes nothing and says why | `test/settingsio.test.ts`, `src/ui/config.stories.tsx`, `tests/e2e/extension.spec.ts` | yes |
 | S4 | the user rebound a chord the tutorial teaches | the user runs the tutorial | each step names the chord the user has | none for a rebound chord; `test/tutorial.test.ts` pins unassigned steps | unchecked |
-| S5 | the language setting | the user changes it | the tooltips and tutorial follow | `test/i18n.test.ts`, `test/languages.test.ts`, `src/ui/language.stories.tsx` | yes |
+| S5 | the language setting | the user changes it | the tooltips follow | `test/i18n.test.ts`, `test/languages.test.ts`, `src/ui/language.stories.tsx` | yes |
 
 ## Decisions needed
 
