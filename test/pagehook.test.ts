@@ -214,3 +214,69 @@ describe("the hook never throws where the platform would not @C1.13", () => {
     }
   });
 });
+
+describe("the report names only what reaches the field, and only trusted cancels @C1.13", () => {
+  function report(target: EventTarget): { sources: string[]; observed: unknown[] } {
+    let result = { sources: [] as string[], observed: [] as unknown[] };
+    const onResult = (event: Event) => {
+      result = JSON.parse((event as CustomEvent<string>).detail) as typeof result;
+    };
+    document.addEventListener("razorshell-inspect-result", onResult);
+    target.dispatchEvent(new CustomEvent("razorshell-inspect-query", { bubbles: true }));
+    document.removeEventListener("razorshell-inspect-result", onResult);
+    return result;
+  }
+  const names = (target: EventTarget, marker: string) =>
+    report(target).sources.filter((s) => s.includes(marker)).length;
+
+  test("a listener on an ancestor reaches the field, one on a sibling does not", () => {
+    const parent = document.createElement("div");
+    const field = document.createElement("input");
+    const sibling = document.createElement("input");
+    parent.append(field);
+    document.body.append(parent, sibling);
+    const onParent = function markerListenerOnAncestor(): void {};
+    const onSibling = function markerListenerOnSibling(): void {};
+    parent.addEventListener("keydown", onParent);
+    sibling.addEventListener("keydown", onSibling);
+    expect(names(field, "markerListenerOnAncestor")).toBe(1);
+    expect(names(field, "markerListenerOnSibling")).toBe(0);
+    parent.remove();
+    sibling.remove();
+  });
+
+  test("a capture and a bubble registration are two, and removing one keeps the other", () => {
+    const field = document.createElement("input");
+    document.body.append(field);
+    const listener = function markerListenerBothPhases(): void {};
+    field.addEventListener("keydown", listener, true);
+    field.addEventListener("keydown", listener);
+    expect(names(field, "markerListenerBothPhases")).toBe(2);
+    field.removeEventListener("keydown", listener, true);
+    expect(names(field, "markerListenerBothPhases")).toBe(1);
+    field.removeEventListener("keydown", listener);
+    field.remove();
+  });
+
+  test("a removal with the wrong capture flag drops no record", () => {
+    const field = document.createElement("input");
+    document.body.append(field);
+    const listener = function markerListenerWrongFlag(): void {};
+    field.addEventListener("keydown", listener, true);
+    field.removeEventListener("keydown", listener, false);
+    expect(names(field, "markerListenerWrongFlag")).toBe(1);
+    field.removeEventListener("keydown", listener, true);
+    field.remove();
+  });
+
+  test("a cancel of a synthetic chord is not reported as the page's", () => {
+    const field = document.createElement("input");
+    document.body.append(field);
+    const listener = (event: Event) => event.preventDefault();
+    field.addEventListener("keydown", listener);
+    field.dispatchEvent(new KeyboardEvent("keydown", { key: "q", ctrlKey: true, cancelable: true }));
+    expect(report(field).observed).toEqual([]);
+    field.removeEventListener("keydown", listener);
+    field.remove();
+  });
+});
