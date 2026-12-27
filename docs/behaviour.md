@@ -16,7 +16,7 @@ yet looked.
 | K2 | an email or number input, or a closed shadow root | the user presses Ctrl+A | the browser's own behaviour runs | targets.test; e2e for email and closed shadow root | yes |
 | K3 | a readonly or disabled field | the user presses an editing chord | the value stays as it was | killapply, caseapply, wordkill, revertline | yes |
 | K4 | a readonly field | the user presses a motion chord (Ctrl+F, Alt+F) | the caret moves or the key reaches the page | none | undecided |
-| K5 | the caret before an emoji or other character outside the BMP | the user presses Ctrl+F or Ctrl+B | the caret moves over the whole character | none | **no**: it moves one UTF-16 code unit and lands inside the character (`operation.ts` moveToNextChar / moveToPreviousChar) |
+| K5 | the caret before an emoji or other character outside the BMP | the user presses Ctrl+F or Ctrl+B | the caret moves over the whole character | operation.test (behaviour K5) | yes |
 | K6 | text in a field | the user presses Alt+F or Alt+B | the caret lands on the word edge ADR-0013 defines | endofword, topofword (pure functions only) | yes |
 | K7 | a non-empty selection | the user presses a motion chord | the selection collapses to the stated edge | none | undecided |
 | K8 | a non-empty selection | the user presses Ctrl+Y | the yanked text replaces the selection | none (e2e only for collapsed caret) | unchecked |
@@ -55,12 +55,6 @@ yet looked.
 | S3 | a settings file that is valid, invalid, partial or over the sync quota | the user imports it | a valid file applies whole; anything else changes nothing and says why | settingsio, config.stories, e2e | yes |
 | S4 | the user rebound a chord the tutorial teaches | the user runs the tutorial | each step names the chord the user has | none for a rebound chord; tutorial.test pins unassigned steps | unchecked |
 | S5 | the language setting | the user changes it | the tooltips and tutorial follow | i18n, languages, language.stories | yes |
-
-## Defects found
-
-- K5: Ctrl+F and Ctrl+B move by UTF-16 code unit, so over an emoji the
-  caret lands between its two halves and the next typed character
-  breaks it.
 
 ## Decisions needed
 
