@@ -1458,6 +1458,20 @@ test.describe("rich text editors @C1.1", () => {
     expect(truncated).toBe(true);
   });
 
+  test("behaviour R3: given rich text on, when Ctrl+F, Ctrl+B, Alt+F or Alt+B, then the caret moves as in a plain field", async () => {
+    await setCaret(1);
+    await page.keyboard.press("Control+f");
+    expect(await selectionState()).toEqual({ offset: 2, collapsed: true });
+    await page.keyboard.press("Control+b");
+    expect(await selectionState()).toEqual({ offset: 1, collapsed: true });
+
+    await setCaret(0);
+    await page.keyboard.press("Alt+f");
+    expect(await selectionState()).toEqual({ offset: 3, collapsed: true });
+    await page.keyboard.press("Alt+b");
+    expect(await selectionState()).toEqual({ offset: 0, collapsed: true });
+  });
+
   test("turning the setting off restores the native behaviour", async () => {
     await optionsPage.evaluate(() => chrome.storage.sync.set({ enableContentEditable: false }));
     await page.waitForTimeout(500);
@@ -3203,6 +3217,18 @@ test.describe("the reclaimed chords route to the focused field @C1.18", () => {
 
       expect(await runOperation("unix_word_rubout")).toEqual({ ran: true });
       expect((await fieldState(shadowInput())).value).toBe("foo ");
+    });
+  });
+
+  test("behaviour K15: given an input in an open shadow root, when Ctrl+K, then the text after the caret is killed", async () => {
+    await freshFrame();
+    await withShadow('<input type="text" value="foo bar">', async () => {
+      await shadowInput().evaluate((el: HTMLInputElement) => {
+        el.focus();
+        el.setSelectionRange(3, 3);
+      });
+      await page.keyboard.press("Control+k");
+      expect((await fieldState(shadowInput())).value).toBe("foo");
     });
   });
 
