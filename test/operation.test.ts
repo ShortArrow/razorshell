@@ -69,3 +69,24 @@ describe("textarea operates per line", () => {
     expect(el.selectionStart).toBe(11);
   });
 });
+
+describe("character motion steps over a whole character (behaviour K5)", () => {
+  test("given the caret before an emoji, when Ctrl+F, then the caret lands after the emoji", () => {
+    const el = makeInput("a😀b", 1);
+    operation.moveToNextChar(el);
+    expect(el.selectionEnd).toBe(3);
+  });
+
+  test("given the caret after an emoji, when Ctrl+B, then the caret lands before the emoji", () => {
+    const el = makeInput("a😀b", 3);
+    operation.moveToPreviousChar(el);
+    expect(el.selectionEnd).toBe(1);
+  });
+
+  test("given the caret before a ZWJ family, when Ctrl+F, then the caret lands after the whole cluster", () => {
+    const family = "👨‍👩‍👧";
+    const el = makeInput(`a${family}b`, 1);
+    operation.moveToNextChar(el);
+    expect(el.selectionEnd).toBe(1 + family.length);
+  });
+});
