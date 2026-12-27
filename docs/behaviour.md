@@ -4,8 +4,9 @@ Every action a razorshell user can take, against the states that
 change its outcome, written as the user expects it. **Pinned** names
 the test that fails if the behaviour breaks; *none* marks a cell still
 to pin. **Today** says whether the extension does what Then says:
-*yes*, *no* (a defect), or *undecided* where the intended behaviour is
-not yet specified.
+*yes*, *no* (a defect), *undecided* where the intended behaviour is
+not yet specified, or *unchecked* where it is specified but nobody has
+yet looked.
 
 ## Keys in a text field
 
@@ -19,7 +20,7 @@ not yet specified.
 | K6 | text in a field | the user presses Alt+F or Alt+B | the caret lands on the word edge ADR-0013 defines | endofword, topofword (pure functions only) | yes |
 | K7 | a non-empty selection | the user presses a motion chord | the selection collapses to the stated edge | none | undecided |
 | K8 | a non-empty selection | the user presses Ctrl+Y | the yanked text replaces the selection | none (e2e only for collapsed caret) | unchecked |
-| K9 | a kill or a case change just ran | the user presses Ctrl+_ | the field returns to its state before it | e2e for kill and Alt+U | yes for those; Alt+L, Alt+C, Alt+T unpinned |
+| K9 | a kill or a case change just ran | the user presses Ctrl+_, Ctrl+/ or Ctrl+Z | the field returns to its state before it | e2e: Ctrl+_ and Ctrl+/ after a kill, Ctrl+Z after Alt+U | yes for those; Alt+L, Alt+C, Alt+T unpinned |
 | K10 | IME composition in progress | the user presses a bound chord | the chord reaches the IME, the field is untouched | hardening, richtexthint | yes |
 | K11 | IME composition in progress | the user presses Ctrl+W or Ctrl+T (reclaimed) | the field is untouched | none | undecided: the browser-command path does not check composition |
 | K12 | a script on the page dispatches a key event | — | razorshell does nothing | e2e only | yes |
@@ -27,7 +28,7 @@ not yet specified.
 | K14 | the field has a maxlength shorter than the yanked text | the user presses Ctrl+Y | the field holds at most maxlength characters | none | unchecked |
 | K15 | an open shadow root holding an input | the user presses Ctrl+K | the text after the caret is killed | e2e for rubout only | unchecked |
 | K16 | the ring holds ten entries | the user presses Ctrl+Y then Alt+Y eleven times | the field cycles back to the first entry | killring (state only) | yes |
-| K17 | a textarea with several lines | the user runs kill whole field | the whole multi-line value goes onto the ring | none (input only) | unchecked |
+| K17 | a textarea with several lines | the user runs kill whole field | the whole multi-line value goes onto the ring | unit and e2e on an input only | unchecked |
 | K18 | a search, url or tel input in a form | the user runs accept line | the form submits | none (text only) | unchecked |
 
 ## Rich text
@@ -35,7 +36,7 @@ not yet specified.
 | # | Given | When | Then | Pinned | Today |
 |---|---|---|---|---|---|
 | R1 | rich-text support off | the user presses a chord in a contenteditable | the page's own behaviour runs | hardening | yes |
-| R2 | rich-text support on | the user presses Ctrl+A, E, F, B, K, U or Alt+F, B | the caret or text changes as in a plain field | e2e for kill, yank, rubout, Alt+\\, transpose; motions none | yes for the pinned ones |
+| R2 | rich-text support on | the user presses Ctrl+A, E, F, B, K, U or Alt+F, B | the caret or text changes as in a plain field | e2e for Ctrl+A, Ctrl+E, kill, yank, rubout, Alt+\\, transpose; Ctrl+F, Ctrl+B, Alt+F, Alt+B none | yes for the pinned ones |
 
 ## Pages and URL rules
 
@@ -52,7 +53,7 @@ not yet specified.
 | S1 | the options page | the user rebinds, unassigns or resets a command | the change is stored and every open tab follows without reload | keymapmerge, keymap.stories, e2e | yes |
 | S2 | the browser refuses a write | the user saves any section | the section shows the refusal and shows what is really stored | SaveFailure stories | yes |
 | S3 | a settings file that is valid, invalid, partial or over the sync quota | the user imports it | a valid file applies whole; anything else changes nothing and says why | settingsio, config.stories, e2e | yes |
-| S4 | the user rebound a chord the tutorial teaches | the user runs the tutorial | each step names the chord the user has | none | unchecked |
+| S4 | the user rebound a chord the tutorial teaches | the user runs the tutorial | each step names the chord the user has | none for a rebound chord; tutorial.test pins unassigned steps | unchecked |
 | S5 | the language setting | the user changes it | the tooltips and tutorial follow | i18n, languages, language.stories | yes |
 
 ## Defects found
