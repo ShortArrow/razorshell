@@ -141,6 +141,7 @@ const excludedStoryIds = [
   "options-themeapp--system-default",
   // end as FirstStep's layout: a step prompt, the field and Reset
   "tutorial-tutorialapp--ctrl-a-advances",
+  "tutorial-tutorialapp--rebound-chord-taught",
   "tutorial-tutorialapp--reset-restores-given",
   "tutorial-tutorialapp--nothing-skipped-by-default",
   // end as the AllStepsDone screen
