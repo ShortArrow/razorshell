@@ -33,6 +33,7 @@ const unitProject = mergeConfig(
         "tests/firefox/**",
       ],
       environment: "jsdom",
+      globalSetup: ["test/wallclock.ts"],
     },
   }),
 );
