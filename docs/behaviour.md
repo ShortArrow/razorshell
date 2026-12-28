@@ -76,7 +76,7 @@ nor that a whole-file pin still holds the test that mattered.
 | S1 | the options page | the user rebinds, unassigns or resets a command | the change is stored and every open tab follows without reload | `test/keymapmerge.test.ts`, `src/ui/keymap.stories.tsx`, `tests/e2e/extension.spec.ts` | yes |
 | S2 | the browser refuses a write | the user saves any section | the section shows the refusal and shows what is really stored | `src/ui/config.stories.tsx: SaveFailure`, `src/ui/keymap.stories.tsx: SaveFailure`, `src/ui/language.stories.tsx: SaveFailure`, `src/ui/richtext.stories.tsx: SaveFailure`, `src/ui/theme.stories.tsx: SaveFailure`, `src/ui/url.stories.tsx: SaveFailure` | yes |
 | S3 | a settings file that is valid, invalid, partial or over the sync quota | the user imports it | a valid file applies whole; anything else changes nothing and says why | `test/settingsio.test.ts`, `src/ui/config.stories.tsx`, `tests/e2e/extension.spec.ts` | yes |
-| S4 | the user rebound a chord the tutorial teaches | the user runs the tutorial | each step names the chord the user has | none for a rebound chord; `test/tutorial.test.ts` pins unassigned steps | unchecked |
+| S4 | the user rebound a chord the tutorial teaches | the user runs the tutorial | each step names the chord the user has | `src/ui/tutorial.stories.tsx: ReboundChordTaught`, `test/tutorial.test.ts` | yes |
 | S5 | the language setting | the user changes it | the tooltips follow | `test/i18n.test.ts`, `test/languages.test.ts`, `src/ui/language.stories.tsx` | yes |
 
 ## Decisions needed

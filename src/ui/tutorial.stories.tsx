@@ -33,6 +33,26 @@ export const CtrlAAdvances: Story = {
   },
 };
 
+export const ReboundChordTaught: Story = {
+  tags: ['@C1.21'],
+  args: {
+    keymap: defaultKeymap.map((entry) =>
+      entry.id === 'move_cursor_to_the_beginning' ? { ...entry, ctrl: false, alt: true, key: 'q' } : entry),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const first = canvas.getByTestId('tutorial-step');
+    await expect(first).toHaveTextContent('Alt');
+    await expect(within(first).getByText('q')).toBeInTheDocument();
+    await userEvent.click(canvas.getByTestId('tutorial-field'));
+    await userEvent.keyboard('{Alt>}q{/Alt}');
+
+    await expect(canvas.getByTestId('tutorial-step')).toHaveTextContent('move cursor to the end');
+    (document.activeElement as HTMLElement | null)?.blur();
+  },
+};
+
 export const ResetRestoresGiven: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
