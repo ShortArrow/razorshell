@@ -48,7 +48,7 @@ nor that a whole-file pin still holds the test that mattered.
 | K12 | a script on the page dispatches a key event | — | razorshell does nothing | `tests/e2e/extension.spec.ts: synthetic key events are ignored` | yes |
 | K13 | the page has already called preventDefault on the key | the user presses a bound chord | — | none | undecided: no ADR says |
 | K14 | the field has a maxlength shorter than the yanked text | the user presses Ctrl+Y | the field holds at most maxlength characters | none | unchecked |
-| K15 | an open shadow root holding an input | the user presses Ctrl+K | the text after the caret is killed | none (e2e for rubout only) | unchecked |
+| K15 | an open shadow root holding an input | the user presses Ctrl+K | the text after the caret is killed | `tests/e2e/extension.spec.ts: behaviour K15` | yes |
 | K16 | the ring holds ten entries | the user presses Ctrl+Y then Alt+Y eleven times | the ring cycles back to the newest entry | `test/killring.test.ts` (the ring's state, not the field) | yes |
 | K17 | a textarea with several lines | the user runs kill whole field | the whole multi-line value goes onto the ring | `test/optin.test.ts: empties the field and puts the whole value on the ring` | yes |
 | K18 | a search, url or tel input in a form | the user runs accept line | the form submits when its value is valid, as Enter would | `test/optin.test.ts: behaviour K18` | yes |
@@ -57,9 +57,9 @@ nor that a whole-file pin still holds the test that mattered.
 
 | # | Given | When | Then | Pinned | Today |
 |---|---|---|---|---|---|
-| R1 | rich-text support off | the user presses a chord in a contenteditable | the page's own behaviour runs | `test/hardening.test.ts` (only that the setting starts off) | unchecked |
+| R1 | rich-text support off | the user presses a chord in a contenteditable | the page's own behaviour runs | `tests/e2e/extension.spec.ts: turning the setting off restores the native behaviour` | yes |
 | R2 | rich-text support on | the user presses Ctrl+A, Ctrl+E, Ctrl+K, Ctrl+Y, Alt+\ or Alt+T | the caret or text changes as in a plain field | `tests/e2e/extension.spec.ts` | yes |
-| R3 | rich-text support on | the user presses Ctrl+F, Ctrl+B, Alt+F or Alt+B | the caret moves as in a plain field | none | unchecked |
+| R3 | rich-text support on | the user presses Ctrl+F, Ctrl+B, Alt+F or Alt+B | the caret moves as in a plain field | `tests/e2e/extension.spec.ts: behaviour R3` | yes |
 
 ## Pages and URL rules
 
