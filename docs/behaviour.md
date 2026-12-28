@@ -47,7 +47,7 @@ nor that a whole-file pin still holds the test that mattered.
 | K11 | IME composition in progress | the user presses Ctrl+W or Ctrl+T | the field is untouched | none | undecided: the browser-command path does not check composition |
 | K12 | a script on the page dispatches a key event | — | razorshell does nothing | `tests/e2e/extension.spec.ts: synthetic key events are ignored` | yes |
 | K13 | the page has already called preventDefault on the key | the user presses a bound chord | — | none | undecided: no ADR says |
-| K14 | the field has a maxlength shorter than the yanked text | the user presses Ctrl+Y | the field holds at most maxlength characters | none | unchecked |
+| K14 | the field has a maxlength shorter than the yanked text | the user presses Ctrl+Y | the field holds at most maxlength characters | `tests/e2e/extension.spec.ts: behaviour K14` | yes |
 | K15 | an open shadow root holding an input | the user presses Ctrl+K | the text after the caret is killed | `tests/e2e/extension.spec.ts: behaviour K15` | yes |
 | K16 | the ring holds ten entries | the user presses Ctrl+Y then Alt+Y eleven times | the ring cycles back to the newest entry | `test/killring.test.ts` (the ring's state, not the field) | yes |
 | K17 | a textarea with several lines | the user runs kill whole field | the whole multi-line value goes onto the ring | `test/optin.test.ts: empties the field and puts the whole value on the ring` | yes |

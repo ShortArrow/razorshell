@@ -2014,6 +2014,19 @@ test.describe("killed text can be yanked back @C1.15", () => {
     });
   });
 
+  test("behaviour K14: given a field with a maxlength shorter than the yanked text, when Ctrl+Y, then the field holds at most maxlength characters", async () => {
+    await typeFresh("hello world");
+    await caretTo(0);
+    await page.keyboard.press("Control+k");
+    await input().evaluate((element) => element.setAttribute("maxlength", "5"));
+    try {
+      await page.keyboard.press("Control+y");
+      expect((await fieldState(input())).value.length).toBeLessThanOrEqual(5);
+    } finally {
+      await input().evaluate((element) => element.removeAttribute("maxlength"));
+    }
+  });
+
   test("a backward kill then a forward kill reconstruct the line", async () => {
     await typeFresh("abcdef");
     await caretTo(3);
