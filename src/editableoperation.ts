@@ -42,9 +42,19 @@ function selection(): ModifiableSelection | null {
   return current as ModifiableSelection;
 }
 
+/**
+ * Moves the caret by one unit. A selection is first collapsed to the edge the
+ * motion points at, so a word motion is measured from that edge, as a text
+ * field measures it (ADR-0021).
+ */
 function move(direction: string, granularity: string): void {
   const current = selection();
   if (!current) return;
+  if (!current.isCollapsed) {
+    if (direction === "backward") current.collapseToStart();
+    else current.collapseToEnd();
+    if (granularity === "character") return;
+  }
   current.modify("move", direction, granularity);
 }
 
