@@ -1472,26 +1472,39 @@ test.describe("rich text editors @C1.1", () => {
     expect(await selectionState()).toEqual({ offset: 0, collapsed: true });
   });
 
-  test("behaviour K7: given 'line' selected in rich text, when a motion chord is pressed, then a character motion collapses to the edge it points at and a word motion moves from that edge", async () => {
-    const selectLine = () =>
+  test("behaviour K7: given 'bar' selected in rich text, when a motion chord is pressed, then a character motion collapses to the edge it points at and a word motion moves from that edge", async () => {
+    const original = await page.evaluate(() => {
+      const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+      const text = div.textContent ?? "";
+      div.textContent = "foo bar baz";
+      return text;
+    });
+    const selectBar = () =>
       page.evaluate(() => {
         const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
         div.focus();
         const range = document.createRange();
-        range.setStart(div.firstChild!, 6);
-        range.setEnd(div.firstChild!, 10);
+        range.setStart(div.firstChild!, 4);
+        range.setEnd(div.firstChild!, 7);
         const sel = window.getSelection()!;
         sel.removeAllRanges();
         sel.addRange(range);
       });
-    for (const [chord, offset] of [
-      ["Control+b", 6],
-      ["Control+f", 10],
-      ["Alt+b", 0],
-    ] as const) {
-      await selectLine();
-      await page.keyboard.press(chord);
-      expect(await selectionState(), chord).toEqual({ offset, collapsed: true });
+    try {
+      for (const [chord, offset] of [
+        ["Control+b", 4],
+        ["Control+f", 7],
+        ["Alt+b", 0],
+        ["Alt+f", 11],
+      ] as const) {
+        await selectBar();
+        await page.keyboard.press(chord);
+        expect(await selectionState(), chord).toEqual({ offset, collapsed: true });
+      }
+    } finally {
+      await page.evaluate((text) => {
+        document.querySelector<HTMLElement>('[contenteditable="true"]')!.textContent = text;
+      }, original);
     }
   });
 
