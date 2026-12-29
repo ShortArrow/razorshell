@@ -46,7 +46,7 @@ nor that a whole-file pin still holds the test that mattered.
 | K10 | IME composition in progress | the user presses a bound chord | the chord reaches the IME, the field is untouched | `test/hardening.test.ts`, `test/richtexthint.test.ts` | yes |
 | K11 | IME composition in progress | the user presses Ctrl+W or Ctrl+T | the field is untouched | none | undecided: the browser-command path does not check composition |
 | K12 | a script on the page dispatches a key event | — | razorshell does nothing | `tests/e2e/extension.spec.ts: synthetic key events are ignored` | yes |
-| K13 | the page has already called preventDefault on the key | the user presses a bound chord | — | none | undecided: no ADR says |
+| K13 | the page has already called preventDefault on the key | the user presses a bound chord | razorshell still runs the chord | `test/dispatch.test.ts: behaviour K13` | yes |
 | K14 | the field has a maxlength shorter than the yanked text | the user presses Ctrl+Y | the field holds at most maxlength characters | `tests/e2e/extension.spec.ts: behaviour K14` | yes |
 | K15 | an open shadow root holding an input | the user presses Ctrl+K | the text after the caret is killed | `tests/e2e/extension.spec.ts: behaviour K15` | yes |
 | K16 | the ring holds ten entries | the user presses Ctrl+Y then Alt+Y eleven times | the ring cycles back to the newest entry | `test/killring.test.ts` (the ring's state, not the field) | yes |
@@ -81,5 +81,5 @@ nor that a whole-file pin still holds the test that mattered.
 
 ## Decisions needed
 
-K4, K7, K11 and K13 have no stated intended behaviour. Each needs a
+K4, K7 and K11 have no stated intended behaviour. Each needs a
 line in an ADR before a test can pin it.

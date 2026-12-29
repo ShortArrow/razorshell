@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, test, vi } from "vitest";
 import { dispatchKey } from "../src/keyhandling";
+import { defaultKeymap } from "../src/keymap";
 import { Keymap } from "../src/operation";
 
 function ctrlKeydown(key: string): KeyboardEvent {
@@ -33,5 +34,20 @@ describe("dispatchKey runs only the first matching entry", () => {
     dispatchKey(event, input, keymap);
     expect(op).not.toHaveBeenCalled();
     expect(event.defaultPrevented).toBe(false);
+  });
+});
+
+describe("behaviour K13: given the page already called preventDefault, when a bound chord is pressed, then razorshell still runs it", () => {
+  test("Ctrl+K on an already prevented keydown kills to the end of the line", () => {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = "foo bar";
+    document.body.append(input);
+    input.setSelectionRange(3, 3);
+    const event = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true });
+    event.preventDefault();
+    dispatchKey(event, input, defaultKeymap);
+    expect(input.value).toBe("foo");
+    input.remove();
   });
 });
