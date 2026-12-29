@@ -27,6 +27,7 @@
 
 import { beginYank, recordKill } from "./killring";
 import { isRuboutWhitespace, transposeWithinTextNode } from "./reclaimedregion";
+import { wordTarget } from "./richword";
 
 interface ModifiableSelection extends Selection {
   modify(alter: string, direction: string, granularity: string): void;
@@ -42,10 +43,51 @@ function selection(): ModifiableSelection | null {
   return current as ModifiableSelection;
 }
 
+/**
+ * Moves the caret by one unit. A selection is first collapsed to the edge the
+ * motion points at, so a word motion is measured from that edge, as a text
+ * field measures it (ADR-0021).
+ */
 function move(direction: string, granularity: string): void {
   const current = selection();
   if (!current) return;
+  const hadSelection = !current.isCollapsed;
+  collapseToward(current, direction);
+  if (granularity === "character" && hadSelection) return;
   current.modify("move", direction, granularity);
+}
+
+/** Collapses a selection to the edge `direction` points at; a caret stays. */
+function collapseToward(current: Selection, direction: string): void {
+  if (current.isCollapsed) return;
+  if (direction === "backward") current.collapseToStart();
+  else current.collapseToEnd();
+}
+
+/**
+ * Alt+F and Alt+B in a contenteditable: collapses a selection to the edge the
+ * motion points at, then steps by readline's word over the caret's line
+ * (`wordTarget`), so both kinds of field land on the same place on every
+ * platform; `Selection.modify` by word stops at the start of the next word on
+ * Windows and at its end elsewhere. Reports false, having only collapsed, when
+ * the step leaves the line or the caret is not in a text node, and the caller
+ * then hands the step to `modify`.
+ */
+export function stepWord(current: Selection, root: Element, forward: boolean): boolean {
+  collapseToward(current, forward ? "forward" : "backward");
+  const node = current.focusNode;
+  if (!(node instanceof Text) || !root.contains(node)) return false;
+  const target = wordTarget({ node, offset: current.focusOffset }, root, forward);
+  if (target === null) return false;
+  current.collapse(target.node, target.offset);
+  return true;
+}
+
+function moveWord(root: HTMLElement, forward: boolean): void {
+  const current = selection();
+  if (!current) return;
+  if (stepWord(current, root, forward)) return;
+  current.modify("move", forward ? "forward" : "backward", "word");
 }
 
 /**
@@ -340,8 +382,8 @@ export const editableOperation: Record<string, (root: HTMLElement) => void> = {
   move_cursor_to_the_end: () => move("forward", "lineboundary"),
   move_cursor_to_the_next_character: () => move("forward", "character"),
   move_cursor_to_the_previous_character: () => move("backward", "character"),
-  move_cursor_to_the_next_word: () => move("forward", "word"),
-  move_cursor_to_the_previous_word: () => move("backward", "word"),
+  move_cursor_to_the_next_word: (root) => moveWord(root, true),
+  move_cursor_to_the_previous_word: (root) => moveWord(root, false),
   delete_to_the_end_of_the_line: (root) => deleteToBoundary(root, "forward"),
   delete_to_the_beginning_of_the_line: (root) => deleteToBoundary(root, "backward"),
   kill_word: (root) => deleteToBoundary(root, "forward", "word"),
