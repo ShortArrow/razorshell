@@ -1508,6 +1508,39 @@ test.describe("rich text editors @C1.1", () => {
     }
   });
 
+  test("behaviour K7: given a word split by bold into two text nodes, when Alt+F and Alt+B, then the caret crosses the split to the word's edge", async () => {
+    const original = await page.evaluate(() => {
+      const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+      const html = div.innerHTML;
+      div.innerHTML = "foo ba<b>r baz</b>";
+      return html;
+    });
+    const textBeforeCaret = () =>
+      page.evaluate(() => {
+        const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+        const sel = window.getSelection()!;
+        const range = document.createRange();
+        range.setStart(div, 0);
+        range.setEnd(sel.focusNode!, sel.focusOffset);
+        return { before: range.toString(), collapsed: sel.isCollapsed };
+      });
+    try {
+      await page.evaluate(() => {
+        const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+        div.focus();
+        window.getSelection()!.collapse(div.firstChild!, 4);
+      });
+      await page.keyboard.press("Alt+f");
+      expect(await textBeforeCaret()).toEqual({ before: "foo bar", collapsed: true });
+      await page.keyboard.press("Alt+b");
+      expect(await textBeforeCaret()).toEqual({ before: "foo ", collapsed: true });
+    } finally {
+      await page.evaluate((html) => {
+        document.querySelector<HTMLElement>('[contenteditable="true"]')!.innerHTML = html;
+      }, original);
+    }
+  });
+
   test("turning the setting off restores the native behaviour", async () => {
     await optionsPage.evaluate(() => chrome.storage.sync.set({ enableContentEditable: false }));
     await page.waitForTimeout(500);

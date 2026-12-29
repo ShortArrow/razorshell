@@ -24,6 +24,13 @@ the two must agree. readline has no selection to compare with.
   and Alt+F to the one reached from its end.
 - Ctrl+A and Ctrl+E keep measuring from the start and the end.
 - A text field and a rich-text editor follow the same rule.
+- In a rich-text editor Alt+F and Alt+B find the word boundary with the
+  text field's own function, over the text of the caret's line: the
+  text nodes between block edges and `<br>`, inline elements walked
+  through. A text-node edge is not a word edge, because editors split
+  one word across nodes, with or without formatting. Only a step that
+  leaves the line is handed to `Selection.modify`, whose word step
+  differs by platform.
 
 ## Consequences
 

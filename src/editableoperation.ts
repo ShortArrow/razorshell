@@ -25,9 +25,9 @@
  * user wrote, or nothing. Nothing is what ships.
  */
 
-import { cursor, isWordCharacter } from "./cursor";
 import { beginYank, recordKill } from "./killring";
 import { isRuboutWhitespace, transposeWithinTextNode } from "./reclaimedregion";
+import { wordTarget } from "./richword";
 
 interface ModifiableSelection extends Selection {
   modify(alter: string, direction: string, granularity: string): void;
@@ -51,34 +51,43 @@ function selection(): ModifiableSelection | null {
 function move(direction: string, granularity: string): void {
   const current = selection();
   if (!current) return;
-  if (!current.isCollapsed) {
-    if (direction === "backward") current.collapseToStart();
-    else current.collapseToEnd();
-    if (granularity === "character") return;
-  }
-  if (granularity === "word" && moveWordWithinTextNode(current, direction)) return;
+  const hadSelection = !current.isCollapsed;
+  collapseToward(current, direction);
+  if (granularity === "character" && hadSelection) return;
   current.modify("move", direction, granularity);
 }
 
+/** Collapses a selection to the edge `direction` points at; a caret stays. */
+function collapseToward(current: Selection, direction: string): void {
+  if (current.isCollapsed) return;
+  if (direction === "backward") current.collapseToStart();
+  else current.collapseToEnd();
+}
+
 /**
- * Steps a collapsed caret by readline's word inside its own text node, with the
- * boundary a text field uses (`cursor`), so Alt+F and Alt+B land on the same
- * place in both kinds of field on every platform; `Selection.modify` by word
- * stops at the start of the next word on Windows and at its end elsewhere.
- * Reports false, leaving the step to `modify`, when no word lies between the
- * caret and the node's edge, since the word then lives in another node.
+ * Alt+F and Alt+B in a contenteditable: collapses a selection to the edge the
+ * motion points at, then steps by readline's word over the caret's line
+ * (`wordTarget`), so both kinds of field land on the same place on every
+ * platform; `Selection.modify` by word stops at the start of the next word on
+ * Windows and at its end elsewhere. Reports false, having only collapsed, when
+ * the step leaves the line or the caret is not in a text node, and the caller
+ * then hands the step to `modify`.
  */
-function moveWordWithinTextNode(current: Selection, direction: string): boolean {
+export function stepWord(current: Selection, root: Element, forward: boolean): boolean {
+  collapseToward(current, forward ? "forward" : "backward");
   const node = current.focusNode;
-  if (!(node instanceof Text)) return false;
-  const text = node.data;
-  const offset = current.focusOffset;
-  const forward = direction === "forward";
-  const target = forward ? cursor.getEndOfWord(text, offset) : cursor.getTopOfWord(text, offset);
-  const crossed = forward ? text.slice(offset, target) : text.slice(target, offset);
-  if (![...crossed].some(isWordCharacter)) return false;
-  current.collapse(node, target);
+  if (!(node instanceof Text) || !root.contains(node)) return false;
+  const target = wordTarget({ node, offset: current.focusOffset }, root, forward);
+  if (target === null) return false;
+  current.collapse(target.node, target.offset);
   return true;
+}
+
+function moveWord(root: HTMLElement, forward: boolean): void {
+  const current = selection();
+  if (!current) return;
+  if (stepWord(current, root, forward)) return;
+  current.modify("move", forward ? "forward" : "backward", "word");
 }
 
 /**
@@ -373,8 +382,8 @@ export const editableOperation: Record<string, (root: HTMLElement) => void> = {
   move_cursor_to_the_end: () => move("forward", "lineboundary"),
   move_cursor_to_the_next_character: () => move("forward", "character"),
   move_cursor_to_the_previous_character: () => move("backward", "character"),
-  move_cursor_to_the_next_word: () => move("forward", "word"),
-  move_cursor_to_the_previous_word: () => move("backward", "word"),
+  move_cursor_to_the_next_word: (root) => moveWord(root, true),
+  move_cursor_to_the_previous_word: (root) => moveWord(root, false),
   delete_to_the_end_of_the_line: (root) => deleteToBoundary(root, "forward"),
   delete_to_the_beginning_of_the_line: (root) => deleteToBoundary(root, "backward"),
   kill_word: (root) => deleteToBoundary(root, "forward", "word"),
