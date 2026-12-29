@@ -1472,6 +1472,75 @@ test.describe("rich text editors @C1.1", () => {
     expect(await selectionState()).toEqual({ offset: 0, collapsed: true });
   });
 
+  test("behaviour K7: given 'bar' selected in rich text, when a motion chord is pressed, then a character motion collapses to the edge it points at and a word motion moves from that edge", async () => {
+    const original = await page.evaluate(() => {
+      const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+      const text = div.textContent ?? "";
+      div.textContent = "foo bar baz";
+      return text;
+    });
+    const selectBar = (backward: boolean) =>
+      page.evaluate((fromRight) => {
+        const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+        div.focus();
+        const node = div.firstChild!;
+        const sel = window.getSelection()!;
+        if (fromRight) sel.setBaseAndExtent(node, 7, node, 4);
+        else sel.setBaseAndExtent(node, 4, node, 7);
+      }, backward);
+    try {
+      for (const backward of [false, true]) {
+        for (const [chord, offset] of [
+          ["Control+b", 4],
+          ["Control+f", 7],
+          ["Alt+b", 0],
+          ["Alt+f", 11],
+        ] as const) {
+          await selectBar(backward);
+          await page.keyboard.press(chord);
+          expect(await selectionState(), `${chord}, selected right to left: ${backward}`).toEqual({ offset, collapsed: true });
+        }
+      }
+    } finally {
+      await page.evaluate((text) => {
+        document.querySelector<HTMLElement>('[contenteditable="true"]')!.textContent = text;
+      }, original);
+    }
+  });
+
+  test("behaviour K7: given a word split by bold into two text nodes, when Alt+F and Alt+B, then the caret crosses the split to the word's edge", async () => {
+    const original = await page.evaluate(() => {
+      const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+      const html = div.innerHTML;
+      div.innerHTML = "foo ba<b>r baz</b>";
+      return html;
+    });
+    const textBeforeCaret = () =>
+      page.evaluate(() => {
+        const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+        const sel = window.getSelection()!;
+        const range = document.createRange();
+        range.setStart(div, 0);
+        range.setEnd(sel.focusNode!, sel.focusOffset);
+        return { before: range.toString(), collapsed: sel.isCollapsed };
+      });
+    try {
+      await page.evaluate(() => {
+        const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+        div.focus();
+        window.getSelection()!.collapse(div.firstChild!, 4);
+      });
+      await page.keyboard.press("Alt+f");
+      expect(await textBeforeCaret()).toEqual({ before: "foo bar", collapsed: true });
+      await page.keyboard.press("Alt+b");
+      expect(await textBeforeCaret()).toEqual({ before: "foo ", collapsed: true });
+    } finally {
+      await page.evaluate((html) => {
+        document.querySelector<HTMLElement>('[contenteditable="true"]')!.innerHTML = html;
+      }, original);
+    }
+  });
+
   test("turning the setting off restores the native behaviour", async () => {
     await optionsPage.evaluate(() => chrome.storage.sync.set({ enableContentEditable: false }));
     await page.waitForTimeout(500);
@@ -3113,6 +3182,52 @@ test.describe("the reclaimed chords route to the focused field @C1.18", () => {
     await typeFresh("foo bar");
     await input().evaluate((el: HTMLInputElement) => el.blur());
     expect(await askFocus()).toEqual({ textFieldFocused: false, enabled: true });
+  });
+
+  test("behaviour K11: given an IME composition in progress, when the rubout or the transpose command arrives, then the field is untouched, and once committed both work again", async () => {
+    await freshFrame();
+    await typeFresh("foo bar ");
+    const cdp = await context.newCDPSession(page);
+    try {
+      await cdp.send("Input.imeSetComposition", { text: "か", selectionStart: 1, selectionEnd: 1 });
+      const composing = await fieldState(input());
+      for (const operation of ["unix_word_rubout", "transpose_chars"]) {
+        expect(await runOperation(operation), operation).toEqual({ ran: true });
+        expect(await fieldState(input()), operation).toEqual(composing);
+      }
+      await cdp.send("Input.insertText", { text: "か" });
+      expect((await fieldState(input())).value).toBe("foo bar か");
+      await runOperation("transpose_chars");
+      expect((await fieldState(input())).value).toBe("foo barか ");
+      await runOperation("unix_word_rubout");
+      expect((await fieldState(input())).value).toBe("foo ");
+    } finally {
+      await cdp.detach();
+    }
+  });
+
+  test("behaviour K11: given a field removed while composing, when the rubout command arrives in another field, then it runs there", async () => {
+    await freshFrame();
+    await typeFresh("foo ");
+    const cdp = await context.newCDPSession(page);
+    try {
+      await cdp.send("Input.imeSetComposition", { text: "か", selectionStart: 1, selectionEnd: 1 });
+      await page.evaluate(() => {
+        document.querySelector('input[type="text"]')!.remove();
+        const other = document.createElement("input");
+        other.type = "text";
+        other.id = "k11-other";
+        other.value = "one two ";
+        document.body.append(other);
+        other.focus();
+        other.setSelectionRange(other.value.length, other.value.length);
+      });
+      await runOperation("unix_word_rubout");
+      expect(await page.evaluate(() => document.querySelector<HTMLInputElement>("#k11-other")!.value)).toBe("one ");
+    } finally {
+      await cdp.detach();
+      await freshFrame();
+    }
   });
 
   /**

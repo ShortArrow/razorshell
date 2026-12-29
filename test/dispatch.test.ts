@@ -51,3 +51,24 @@ describe("behaviour K13: given the page already called preventDefault, when a bo
     input.remove();
   });
 });
+
+describe("behaviour K4: given a readonly field, when a motion chord is pressed, then the caret moves", () => {
+  test.each([
+    ["f", false, 5],
+    ["b", false, 3],
+    ["f", true, 7],
+    ["b", true, 0],
+  ])("%s (alt %s) from 4 in 'foo bar baz' moves to %d", (key, alt, expected) => {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = "foo bar baz";
+    input.readOnly = true;
+    document.body.append(input);
+    input.setSelectionRange(4, 4);
+    const event = new KeyboardEvent("keydown", { key, ctrlKey: !alt, altKey: alt, cancelable: true });
+    dispatchKey(event, input, defaultKeymap);
+    expect(input.selectionStart).toBe(expected);
+    expect(input.value).toBe("foo bar baz");
+    input.remove();
+  });
+});

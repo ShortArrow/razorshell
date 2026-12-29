@@ -37,14 +37,14 @@ nor that a whole-file pin still holds the test that mattered.
 | K1 | a text, search, url, tel or password input, or a textarea, on an allowed page | the user presses a bound chord | the field changes as the command says and the page sees no key | `test/targets.test.ts`, `test/operation.test.ts`, `tests/e2e/extension.spec.ts` | yes |
 | K2 | an email or number input, or a closed shadow root | the user presses Ctrl+A | the browser's own behaviour runs | `test/targets.test.ts`, `tests/e2e/extension.spec.ts: email input keeps native select-all`, `tests/e2e/extension.spec.ts: closed shadow root is out of reach` | yes |
 | K3 | a readonly or disabled field | the user presses an editing chord | the value stays as it was | `test/killapply.test.ts`, `test/caseapply.test.ts`, `test/wordkill.test.ts`, `test/revertline.test.ts` | yes |
-| K4 | a readonly field | the user presses a motion chord (Ctrl+F, Alt+F) | the caret moves or the key reaches the page | none | undecided |
+| K4 | a readonly field | the user presses a motion chord (Ctrl+F, Alt+F) | the caret moves, the text stays and the page never sees the chord, as in an editable field | `test/dispatch.test.ts: behaviour K4` | yes |
 | K5 | the caret before an emoji or other character outside the BMP | the user presses Ctrl+F or Ctrl+B | the caret moves over the whole character | `test/operation.test.ts: (behaviour K5)` | yes |
 | K6 | text in a field | the user presses Alt+F or Alt+B | the caret lands on the word edge ADR-0013 defines | `test/endofword.test.ts`, `test/topofword.test.ts` (pure functions only) | yes |
-| K7 | a non-empty selection | the user presses a motion chord | the selection collapses to the stated edge | none | undecided |
+| K7 | a non-empty selection | the user presses a motion chord | Ctrl+B and Ctrl+F collapse it to the edge they point at; Alt+B and Alt+F move from that edge | `test/operation.test.ts: behaviour K7`, `test/richword.test.ts`, `tests/e2e/extension.spec.ts: behaviour K7` | yes |
 | K8 | a non-empty selection | the user presses Ctrl+Y | the yanked text replaces the selection | `test/yank.test.ts: behaviour K8` | yes |
 | K9 | a kill or a case change just ran | the user presses Ctrl+Shift+_ or Ctrl+/, or the browser's own undo | the field returns to its state before it | `tests/e2e/extension.spec.ts` (Ctrl+Shift+_ and Ctrl+/ after a kill; the browser's undo after Alt+U) | yes for those; Alt+L, Alt+C, Alt+T unpinned |
 | K10 | IME composition in progress | the user presses a bound chord | the chord reaches the IME, the field is untouched | `test/hardening.test.ts`, `test/richtexthint.test.ts` | yes |
-| K11 | IME composition in progress | the user presses Ctrl+W or Ctrl+T | the field is untouched | none | undecided: the browser-command path does not check composition |
+| K11 | IME composition in progress | the user presses Ctrl+W or Ctrl+T | the field is untouched | `tests/e2e/extension.spec.ts: behaviour K11` | yes |
 | K12 | a script on the page dispatches a key event | — | razorshell does nothing | `tests/e2e/extension.spec.ts: synthetic key events are ignored` | yes |
 | K13 | the page has already called preventDefault on the key | the user presses a bound chord | razorshell still runs the chord | `test/dispatch.test.ts: behaviour K13` | yes |
 | K14 | the field has a maxlength shorter than the yanked text | the user presses Ctrl+Y | the field holds at most maxlength characters | `tests/e2e/extension.spec.ts: behaviour K14` | yes |
@@ -81,5 +81,5 @@ nor that a whole-file pin still holds the test that mattered.
 
 ## Decisions needed
 
-K4, K7 and K11 have no stated intended behaviour. Each needs a
-line in an ADR before a test can pin it.
+Every row has a stated intended behaviour. A new row without one
+needs a line in an ADR before a test can pin it.

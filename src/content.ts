@@ -11,6 +11,7 @@ import { TextField, operation } from "./operation";
 import { emptyReport, parseReport, reportLines, type InspectReport } from "./inspectreport";
 import { loadUrlPolicy, subscribeUrlPolicy } from "./urlpolicy";
 import { UrlPolicy, resolveAction } from "./urlrules";
+import { compositionTracker } from "./composition";
 import { createRichTextHint } from "./richtexthint";
 import { editableReclaimedOperation } from "./editableoperation";
 import {
@@ -274,6 +275,18 @@ function ownsFocus(): boolean {
 }
 
 /**
+ * Where an IME composition is in flight in this frame. The reclaimed chords
+ * arrive as commands, with no keydown whose `isComposing` could be read, so the
+ * frame keeps the state itself from the composition events. `composed` events
+ * name a field inside an open shadow root through the path's first element.
+ */
+const composition = compositionTracker();
+document.addEventListener("compositionstart", (event) => composition.start(resolveEventTarget(event)), {
+  capture: true,
+});
+document.addEventListener("compositionend", () => composition.end(), { capture: true });
+
+/**
  * The frame's half of the reclaimed-chord protocol: a focus query and a request
  * to run an operation.
  *
@@ -291,7 +304,8 @@ function ownsFocus(): boolean {
  * through `editableRun` (ADR-0017). A rich-text refusal, such as a transpose
  * that would cross a formatting boundary, still answers `ran: true`, because
  * the field was focused and the chord is consumed; only the field is left
- * alone.
+ * alone. A chord arriving while an IME composition is in flight is answered
+ * the same way, because the composing text belongs to the IME.
  *
  * The worker sends both messages to the whole tab, so every frame hears them
  * and the first `sendResponse` wins. Only the frame that `ownsFocus()` answers;
@@ -317,6 +331,10 @@ chrome.runtime.onMessage.addListener(
     const field = focusedField();
     if (!entry || !enabled || field === null) {
       sendResponse({ ran: false } satisfies RunReply);
+      return true;
+    }
+    if (composition.isComposingIn(field)) {
+      sendResponse({ ran: true } satisfies RunReply);
       return true;
     }
     if (!entry.kill) noteForeignCommand();
