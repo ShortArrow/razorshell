@@ -3115,6 +3115,21 @@ test.describe("the reclaimed chords route to the focused field @C1.18", () => {
     expect(await askFocus()).toEqual({ textFieldFocused: false, enabled: true });
   });
 
+  test("behaviour K11: given an IME composition in progress, when the rubout command arrives, then the field is untouched", async () => {
+    await freshFrame();
+    await typeFresh("foo bar ");
+    const cdp = await context.newCDPSession(page);
+    try {
+      await cdp.send("Input.imeSetComposition", { text: "か", selectionStart: 1, selectionEnd: 1 });
+      const composing = (await fieldState(input())).value;
+      await runOperation("unix_word_rubout");
+      expect((await fieldState(input())).value).toBe(composing);
+    } finally {
+      await cdp.send("Input.insertText", { text: "" });
+      await cdp.detach();
+    }
+  });
+
   /**
    * Appends an iframe to the test page and runs `body` with it present,
    * removing it afterwards. The server answers every path with the test
