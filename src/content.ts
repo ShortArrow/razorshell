@@ -11,6 +11,7 @@ import { TextField, operation } from "./operation";
 import { emptyReport, parseReport, reportLines, type InspectReport } from "./inspectreport";
 import { loadUrlPolicy, subscribeUrlPolicy } from "./urlpolicy";
 import { UrlPolicy, resolveAction } from "./urlrules";
+import { compositionTracker } from "./composition";
 import { createRichTextHint } from "./richtexthint";
 import { editableReclaimedOperation } from "./editableoperation";
 import {
@@ -274,13 +275,16 @@ function ownsFocus(): boolean {
 }
 
 /**
- * Whether an IME composition is in flight in this frame. The reclaimed chords
+ * Where an IME composition is in flight in this frame. The reclaimed chords
  * arrive as commands, with no keydown whose `isComposing` could be read, so the
- * frame keeps the state itself from the composition events.
+ * frame keeps the state itself from the composition events. `composed` events
+ * name a field inside an open shadow root through the path's first element.
  */
-let composing = false;
-document.addEventListener("compositionstart", () => (composing = true), { capture: true });
-document.addEventListener("compositionend", () => (composing = false), { capture: true });
+const composition = compositionTracker();
+document.addEventListener("compositionstart", (event) => composition.start(resolveEventTarget(event)), {
+  capture: true,
+});
+document.addEventListener("compositionend", () => composition.end(), { capture: true });
 
 /**
  * The frame's half of the reclaimed-chord protocol: a focus query and a request
@@ -329,7 +333,7 @@ chrome.runtime.onMessage.addListener(
       sendResponse({ ran: false } satisfies RunReply);
       return true;
     }
-    if (composing) {
+    if (composition.isComposingIn(field)) {
       sendResponse({ ran: true } satisfies RunReply);
       return true;
     }
