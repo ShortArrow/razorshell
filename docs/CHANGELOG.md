@@ -8,6 +8,10 @@ Design rationale lives in [docs/decisions](decisions/README.md).
 
 ### Changed
 
+- With text selected, Ctrl+B and Ctrl+F collapse the selection to the
+  edge they point at, as the arrow keys do, and Alt+B starts from its
+  beginning, instead of stopping inside it. See
+  [ADR-0021](decisions/0021-motion-from-a-selection.md).
 - Requires Chrome 121 or later, the first to accept the manifest
   that also names a Firefox background script. See
   [ADR-0020](decisions/0020-firefox-support.md), "what a Firefox
@@ -20,6 +24,8 @@ Design rationale lives in [docs/decisions](decisions/README.md).
 
 ### Fixed
 
+- Ctrl+W and Ctrl+T during an IME composition leave the field alone,
+  instead of deleting the text still being composed.
 - Ctrl+F and Ctrl+B step over a whole emoji or other grapheme
   cluster, instead of parking the caret inside it.
 - Inspecting a field shows its result even when a page answers the

@@ -186,13 +186,21 @@ export const operation = {
   },
   moveToNextChar(textinput: TextField) {
     const position = textinput.selectionEnd;
-    if (position == null || position === textinput.value.length) return;
+    if (position == null) return;
+    if (textinput.selectionStart !== position || position === textinput.value.length) {
+      textinput.setSelectionRange(position, position);
+      return;
+    }
     const { end } = nextGraphemeRegion(textinput.value, position, position);
     textinput.setSelectionRange(end, end);
   },
   moveToPreviousChar(textinput: TextField) {
-    const position = textinput.selectionEnd;
-    if (position == null || position === 0) return;
+    const position = textinput.selectionStart;
+    if (position == null) return;
+    if (textinput.selectionEnd !== position || position === 0) {
+      textinput.setSelectionRange(position, position);
+      return;
+    }
     const { start } = previousGraphemeRegion(textinput.value, position, position);
     textinput.setSelectionRange(start, start);
   },
@@ -203,8 +211,12 @@ export const operation = {
     textinput.setSelectionRange(next, next);
   },
   moveToTopOfWord(textinput: TextField) {
-    const position = textinput.selectionEnd;
-    if (position == null || position == 0) return;
+    const position = textinput.selectionStart;
+    if (position == null) return;
+    if (position === 0) {
+      textinput.setSelectionRange(0, 0);
+      return;
+    }
     const previous = cursor.getTopOfWord(textinput.value, position);
     textinput.setSelectionRange(previous, previous);
   },
