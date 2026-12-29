@@ -90,3 +90,28 @@ describe("character motion steps over a whole character (behaviour K5)", () => {
     expect(el.selectionEnd).toBe(1 + family.length);
   });
 });
+
+describe("behaviour K7: given a selection, when a motion chord is pressed, then the caret leaves the selection in the direction of travel", () => {
+  function selected(value: string, start: number, end: number): HTMLInputElement {
+    const input = makeInput(value, start);
+    input.setSelectionRange(start, end);
+    return input;
+  }
+
+  test.each([
+    ["moveToPreviousChar", 3],
+    ["moveToTopOfWord", 0],
+    ["moveToNextChar", 8],
+    ["moveToEndOfWord", 11],
+  ] as const)("%s from 'bar' selected in 'foo bar baz' lands on %d", (name, expected) => {
+    const input = selected("foo bar baz", 4, 7);
+    operation[name](input);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([expected, expected]);
+  });
+
+  test("a backward motion from a selection starting at 0 collapses to 0", () => {
+    const input = selected("foo bar", 0, 3);
+    operation.moveToPreviousChar(input);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 0]);
+  });
+});
