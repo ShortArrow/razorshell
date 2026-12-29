@@ -44,7 +44,7 @@ nor that a whole-file pin still holds the test that mattered.
 | K8 | a non-empty selection | the user presses Ctrl+Y | the yanked text replaces the selection | `test/yank.test.ts: behaviour K8` | yes |
 | K9 | a kill or a case change just ran | the user presses Ctrl+Shift+_ or Ctrl+/, or the browser's own undo | the field returns to its state before it | `tests/e2e/extension.spec.ts` (Ctrl+Shift+_ and Ctrl+/ after a kill; the browser's undo after Alt+U) | yes for those; Alt+L, Alt+C, Alt+T unpinned |
 | K10 | IME composition in progress | the user presses a bound chord | the chord reaches the IME, the field is untouched | `test/hardening.test.ts`, `test/richtexthint.test.ts` | yes |
-| K11 | IME composition in progress | the user presses Ctrl+W or Ctrl+T | the field is untouched | none | undecided: the browser-command path does not check composition |
+| K11 | IME composition in progress | the user presses Ctrl+W or Ctrl+T | the field is untouched | `tests/e2e/extension.spec.ts: behaviour K11` | yes |
 | K12 | a script on the page dispatches a key event | — | razorshell does nothing | `tests/e2e/extension.spec.ts: synthetic key events are ignored` | yes |
 | K13 | the page has already called preventDefault on the key | the user presses a bound chord | — | none | undecided: no ADR says |
 | K14 | the field has a maxlength shorter than the yanked text | the user presses Ctrl+Y | the field holds at most maxlength characters | `tests/e2e/extension.spec.ts: behaviour K14` | yes |
@@ -81,5 +81,5 @@ nor that a whole-file pin still holds the test that mattered.
 
 ## Decisions needed
 
-K4, K7, K11 and K13 have no stated intended behaviour. Each needs a
+K4, K7 and K13 have no stated intended behaviour. Each needs a
 line in an ADR before a test can pin it.

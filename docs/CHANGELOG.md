@@ -20,6 +20,8 @@ Design rationale lives in [docs/decisions](decisions/README.md).
 
 ### Fixed
 
+- Ctrl+W and Ctrl+T during an IME composition leave the field alone,
+  instead of deleting the text still being composed.
 - Ctrl+F and Ctrl+B step over a whole emoji or other grapheme
   cluster, instead of parking the caret inside it.
 - Inspecting a field shows its result even when a page answers the

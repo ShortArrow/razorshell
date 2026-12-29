@@ -274,6 +274,15 @@ function ownsFocus(): boolean {
 }
 
 /**
+ * Whether an IME composition is in flight in this frame. The reclaimed chords
+ * arrive as commands, with no keydown whose `isComposing` could be read, so the
+ * frame keeps the state itself from the composition events.
+ */
+let composing = false;
+document.addEventListener("compositionstart", () => (composing = true), { capture: true });
+document.addEventListener("compositionend", () => (composing = false), { capture: true });
+
+/**
  * The frame's half of the reclaimed-chord protocol: a focus query and a request
  * to run an operation.
  *
@@ -291,7 +300,8 @@ function ownsFocus(): boolean {
  * through `editableRun` (ADR-0017). A rich-text refusal, such as a transpose
  * that would cross a formatting boundary, still answers `ran: true`, because
  * the field was focused and the chord is consumed; only the field is left
- * alone.
+ * alone. A chord arriving while an IME composition is in flight is answered
+ * the same way, because the composing text belongs to the IME.
  *
  * The worker sends both messages to the whole tab, so every frame hears them
  * and the first `sendResponse` wins. Only the frame that `ownsFocus()` answers;
@@ -317,6 +327,10 @@ chrome.runtime.onMessage.addListener(
     const field = focusedField();
     if (!entry || !enabled || field === null) {
       sendResponse({ ran: false } satisfies RunReply);
+      return true;
+    }
+    if (composing) {
+      sendResponse({ ran: true } satisfies RunReply);
       return true;
     }
     if (!entry.kill) noteForeignCommand();
