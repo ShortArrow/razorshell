@@ -56,4 +56,4 @@ how.
   razorshell supports, and how it is built, tested and shipped
   (Draft)
 - [ADR-0021](0021-motion-from-a-selection.md) — a motion from a
-  selection leaves it in the direction of travel (Proposed)
+  selection starts at the edge it points at (Proposed)

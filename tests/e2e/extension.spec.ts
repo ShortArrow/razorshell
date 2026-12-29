@@ -1472,6 +1472,29 @@ test.describe("rich text editors @C1.1", () => {
     expect(await selectionState()).toEqual({ offset: 0, collapsed: true });
   });
 
+  test("behaviour K7: given 'line' selected in rich text, when a motion chord is pressed, then a character motion collapses to the edge it points at and a word motion moves from that edge", async () => {
+    const selectLine = () =>
+      page.evaluate(() => {
+        const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+        div.focus();
+        const range = document.createRange();
+        range.setStart(div.firstChild!, 6);
+        range.setEnd(div.firstChild!, 10);
+        const sel = window.getSelection()!;
+        sel.removeAllRanges();
+        sel.addRange(range);
+      });
+    for (const [chord, offset] of [
+      ["Control+b", 6],
+      ["Control+f", 10],
+      ["Alt+b", 0],
+    ] as const) {
+      await selectLine();
+      await page.keyboard.press(chord);
+      expect(await selectionState(), chord).toEqual({ offset, collapsed: true });
+    }
+  });
+
   test("turning the setting off restores the native behaviour", async () => {
     await optionsPage.evaluate(() => chrome.storage.sync.set({ enableContentEditable: false }));
     await page.waitForTimeout(500);

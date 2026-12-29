@@ -8,8 +8,9 @@ Design rationale lives in [docs/decisions](decisions/README.md).
 
 ### Changed
 
-- Ctrl+B and Alt+B from a selection start at its beginning, so the
-  caret leaves the selection instead of stopping inside it. See
+- With text selected, Ctrl+B and Ctrl+F collapse the selection to the
+  edge they point at, as the arrow keys do, and Alt+B starts from its
+  beginning, instead of stopping inside it. See
   [ADR-0021](decisions/0021-motion-from-a-selection.md).
 - Requires Chrome 121 or later, the first to accept the manifest
   that also names a Firefox background script. See

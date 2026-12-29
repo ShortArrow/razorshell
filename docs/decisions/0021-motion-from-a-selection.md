@@ -1,31 +1,32 @@
-# ADR-0021: A motion from a selection leaves it in the direction of travel
+# ADR-0021: A motion from a selection starts at the edge it points at
 
 Status: Proposed
 
 ## Context
 
 A text field can hold a selection when a motion chord arrives, from a
-double click, a drag or Shift with the arrows. Every motion used to
-measure from `selectionEnd`. A forward motion then left the selection
-as expected, but Ctrl+B and Alt+B started from the far end and landed
-inside the text that had been selected: with "bar" selected in
-"foo bar baz", Ctrl+B put the caret between "b" and "a".
+double click, a drag or Shift with the arrows. Every motion in a text
+field used to measure from `selectionEnd`: with "bar" selected in
+"foo bar baz", Ctrl+B put the caret between "b" and "a", inside the
+text that had been selected, and Ctrl+F stepped one past its end.
 
-readline has no selection to compare with. The browser's own arrow
-keys collapse a selection to the edge they point at: Left to the
-start, Right to the end.
+In a rich-text editor the same chords run `Selection.modify`, which
+already collapses a selection to the edge the motion points at, as
+the browser's Left and Right arrows do in both kinds of field. A
+person cannot be expected to know which kind of field they are in, so
+the two must agree. readline has no selection to compare with.
 
 ## Decision
 
-- A backward motion (Ctrl+B, Alt+B) measures from `selectionStart`.
-- A forward motion (Ctrl+F, Alt+F) measures from `selectionEnd`.
-- Ctrl+A and Ctrl+E keep measuring from `selectionStart` and
-  `selectionEnd` as before, which already follows this rule.
-- A backward motion from a selection that starts at 0 collapses the
-  selection to 0.
+- Ctrl+B with a selection collapses it to its start, and Ctrl+F to its
+  end, without stepping further.
+- Alt+B moves to the word boundary reached from the selection's start,
+  and Alt+F to the one reached from its end.
+- Ctrl+A and Ctrl+E keep measuring from the start and the end.
+- A text field and a rich-text editor follow the same rule.
 
 ## Consequences
 
-The caret never stops inside the text that was selected, and a motion
-goes the way the matching arrow key would. With a collapsed caret
-nothing changes, because both ends are the same position.
+With "bar" selected in "foo bar baz", Ctrl+B ends at 4, Ctrl+F at 7,
+Alt+B at 0 and Alt+F at 11, in either kind of field. With a collapsed
+caret nothing changes.

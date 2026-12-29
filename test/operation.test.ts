@@ -91,7 +91,7 @@ describe("character motion steps over a whole character (behaviour K5)", () => {
   });
 });
 
-describe("behaviour K7: given a selection, when a motion chord is pressed, then the caret leaves the selection in the direction of travel", () => {
+describe("behaviour K7: given a selection, when a motion chord is pressed, then a character motion collapses to the edge it points at and a word motion moves from that edge", () => {
   function selected(value: string, start: number, end: number): HTMLInputElement {
     const input = makeInput(value, start);
     input.setSelectionRange(start, end);
@@ -99,9 +99,9 @@ describe("behaviour K7: given a selection, when a motion chord is pressed, then 
   }
 
   test.each([
-    ["moveToPreviousChar", 3],
+    ["moveToPreviousChar", 4],
     ["moveToTopOfWord", 0],
-    ["moveToNextChar", 8],
+    ["moveToNextChar", 7],
     ["moveToEndOfWord", 11],
   ] as const)("%s from 'bar' selected in 'foo bar baz' lands on %d", (name, expected) => {
     const input = selected("foo bar baz", 4, 7);
