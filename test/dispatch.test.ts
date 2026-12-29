@@ -37,6 +37,21 @@ describe("dispatchKey runs only the first matching entry", () => {
   });
 });
 
+describe("behaviour K13: given the page already called preventDefault, when a bound chord is pressed, then razorshell still runs it", () => {
+  test("Ctrl+K on an already prevented keydown kills to the end of the line", () => {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = "foo bar";
+    document.body.append(input);
+    input.setSelectionRange(3, 3);
+    const event = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true });
+    event.preventDefault();
+    dispatchKey(event, input, defaultKeymap);
+    expect(input.value).toBe("foo");
+    input.remove();
+  });
+});
+
 describe("behaviour K4: given a readonly field, when a motion chord is pressed, then the caret moves", () => {
   test.each([
     ["f", false, 5],
