@@ -1472,6 +1472,75 @@ test.describe("rich text editors @C1.1", () => {
     expect(await selectionState()).toEqual({ offset: 0, collapsed: true });
   });
 
+  test("behaviour K7: given 'bar' selected in rich text, when a motion chord is pressed, then a character motion collapses to the edge it points at and a word motion moves from that edge", async () => {
+    const original = await page.evaluate(() => {
+      const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+      const text = div.textContent ?? "";
+      div.textContent = "foo bar baz";
+      return text;
+    });
+    const selectBar = (backward: boolean) =>
+      page.evaluate((fromRight) => {
+        const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+        div.focus();
+        const node = div.firstChild!;
+        const sel = window.getSelection()!;
+        if (fromRight) sel.setBaseAndExtent(node, 7, node, 4);
+        else sel.setBaseAndExtent(node, 4, node, 7);
+      }, backward);
+    try {
+      for (const backward of [false, true]) {
+        for (const [chord, offset] of [
+          ["Control+b", 4],
+          ["Control+f", 7],
+          ["Alt+b", 0],
+          ["Alt+f", 11],
+        ] as const) {
+          await selectBar(backward);
+          await page.keyboard.press(chord);
+          expect(await selectionState(), `${chord}, selected right to left: ${backward}`).toEqual({ offset, collapsed: true });
+        }
+      }
+    } finally {
+      await page.evaluate((text) => {
+        document.querySelector<HTMLElement>('[contenteditable="true"]')!.textContent = text;
+      }, original);
+    }
+  });
+
+  test("behaviour K7: given a word split by bold into two text nodes, when Alt+F and Alt+B, then the caret crosses the split to the word's edge", async () => {
+    const original = await page.evaluate(() => {
+      const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+      const html = div.innerHTML;
+      div.innerHTML = "foo ba<b>r baz</b>";
+      return html;
+    });
+    const textBeforeCaret = () =>
+      page.evaluate(() => {
+        const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+        const sel = window.getSelection()!;
+        const range = document.createRange();
+        range.setStart(div, 0);
+        range.setEnd(sel.focusNode!, sel.focusOffset);
+        return { before: range.toString(), collapsed: sel.isCollapsed };
+      });
+    try {
+      await page.evaluate(() => {
+        const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+        div.focus();
+        window.getSelection()!.collapse(div.firstChild!, 4);
+      });
+      await page.keyboard.press("Alt+f");
+      expect(await textBeforeCaret()).toEqual({ before: "foo bar", collapsed: true });
+      await page.keyboard.press("Alt+b");
+      expect(await textBeforeCaret()).toEqual({ before: "foo ", collapsed: true });
+    } finally {
+      await page.evaluate((html) => {
+        document.querySelector<HTMLElement>('[contenteditable="true"]')!.innerHTML = html;
+      }, original);
+    }
+  });
+
   test("turning the setting off restores the native behaviour", async () => {
     await optionsPage.evaluate(() => chrome.storage.sync.set({ enableContentEditable: false }));
     await page.waitForTimeout(500);

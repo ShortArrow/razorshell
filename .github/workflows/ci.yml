@@ -37,6 +37,29 @@ jobs:
 
       - run: pnpm test:e2e
 
+  # The e2e suite again on Windows, where the owner runs the extension: the
+  # browser's own text handling, such as Selection.modify by word, differs by
+  # platform, and a behaviour seen only on ubuntu does not hold there.
+  e2e-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec playwright install chromium
+
+      - run: pnpm build
+
+      - run: pnpm test:e2e
+
   # The Firefox smoke suite (ADR-0020). It may fail without failing the run
   # until it has passed five pushes to main in a row on this runner; then
   # continue-on-error comes off.
