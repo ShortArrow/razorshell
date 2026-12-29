@@ -3184,6 +3184,52 @@ test.describe("the reclaimed chords route to the focused field @C1.18", () => {
     expect(await askFocus()).toEqual({ textFieldFocused: false, enabled: true });
   });
 
+  test("behaviour K11: given an IME composition in progress, when the rubout or the transpose command arrives, then the field is untouched, and once committed both work again", async () => {
+    await freshFrame();
+    await typeFresh("foo bar ");
+    const cdp = await context.newCDPSession(page);
+    try {
+      await cdp.send("Input.imeSetComposition", { text: "か", selectionStart: 1, selectionEnd: 1 });
+      const composing = await fieldState(input());
+      for (const operation of ["unix_word_rubout", "transpose_chars"]) {
+        expect(await runOperation(operation), operation).toEqual({ ran: true });
+        expect(await fieldState(input()), operation).toEqual(composing);
+      }
+      await cdp.send("Input.insertText", { text: "か" });
+      expect((await fieldState(input())).value).toBe("foo bar か");
+      await runOperation("transpose_chars");
+      expect((await fieldState(input())).value).toBe("foo barか ");
+      await runOperation("unix_word_rubout");
+      expect((await fieldState(input())).value).toBe("foo ");
+    } finally {
+      await cdp.detach();
+    }
+  });
+
+  test("behaviour K11: given a field removed while composing, when the rubout command arrives in another field, then it runs there", async () => {
+    await freshFrame();
+    await typeFresh("foo ");
+    const cdp = await context.newCDPSession(page);
+    try {
+      await cdp.send("Input.imeSetComposition", { text: "か", selectionStart: 1, selectionEnd: 1 });
+      await page.evaluate(() => {
+        document.querySelector('input[type="text"]')!.remove();
+        const other = document.createElement("input");
+        other.type = "text";
+        other.id = "k11-other";
+        other.value = "one two ";
+        document.body.append(other);
+        other.focus();
+        other.setSelectionRange(other.value.length, other.value.length);
+      });
+      await runOperation("unix_word_rubout");
+      expect(await page.evaluate(() => document.querySelector<HTMLInputElement>("#k11-other")!.value)).toBe("one ");
+    } finally {
+      await cdp.detach();
+      await freshFrame();
+    }
+  });
+
   /**
    * Appends an iframe to the test page and runs `body` with it present,
    * removing it afterwards. The server answers every path with the test
