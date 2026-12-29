@@ -1479,27 +1479,27 @@ test.describe("rich text editors @C1.1", () => {
       div.textContent = "foo bar baz";
       return text;
     });
-    const selectBar = () =>
-      page.evaluate(() => {
+    const selectBar = (backward: boolean) =>
+      page.evaluate((fromRight) => {
         const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
         div.focus();
-        const range = document.createRange();
-        range.setStart(div.firstChild!, 4);
-        range.setEnd(div.firstChild!, 7);
+        const node = div.firstChild!;
         const sel = window.getSelection()!;
-        sel.removeAllRanges();
-        sel.addRange(range);
-      });
+        if (fromRight) sel.setBaseAndExtent(node, 7, node, 4);
+        else sel.setBaseAndExtent(node, 4, node, 7);
+      }, backward);
     try {
-      for (const [chord, offset] of [
-        ["Control+b", 4],
-        ["Control+f", 7],
-        ["Alt+b", 0],
-        ["Alt+f", 11],
-      ] as const) {
-        await selectBar();
-        await page.keyboard.press(chord);
-        expect(await selectionState(), chord).toEqual({ offset, collapsed: true });
+      for (const backward of [false, true]) {
+        for (const [chord, offset] of [
+          ["Control+b", 4],
+          ["Control+f", 7],
+          ["Alt+b", 0],
+          ["Alt+f", 11],
+        ] as const) {
+          await selectBar(backward);
+          await page.keyboard.press(chord);
+          expect(await selectionState(), `${chord}, selected right to left: ${backward}`).toEqual({ offset, collapsed: true });
+        }
       }
     } finally {
       await page.evaluate((text) => {

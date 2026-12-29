@@ -104,9 +104,12 @@ describe("behaviour K7: given a selection, when a motion chord is pressed, then 
     ["moveToNextChar", 7],
     ["moveToEndOfWord", 11],
   ] as const)("%s from 'bar' selected in 'foo bar baz' lands on %d", (name, expected) => {
-    const input = selected("foo bar baz", 4, 7);
-    operation[name](input);
-    expect([input.selectionStart, input.selectionEnd]).toEqual([expected, expected]);
+    for (const direction of ["forward", "backward"] as const) {
+      const input = selected("foo bar baz", 4, 7);
+      input.setSelectionRange(4, 7, direction);
+      operation[name](input);
+      expect([input.selectionStart, input.selectionEnd], direction).toEqual([expected, expected]);
+    }
   });
 
   test("a backward motion from a selection starting at 0 collapses to 0", () => {
