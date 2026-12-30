@@ -42,7 +42,7 @@
  * Evidence for @C1.10, at file level: the tests are generated from `storyIds`,
  * so no individual title exists to carry the tag.
  */
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page, type Request } from "@playwright/test";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import http from "node:http";
@@ -282,21 +282,64 @@ test("every story in the build is captured or explicitly excluded", () => {
   ).toEqual(listed);
 });
 
+/** Loads attempted per story before a dropped request fails the test. */
+const storyLoadAttempts = 3;
+
+/**
+ * Opens the story and waits until it has rendered, loading it again when the
+ * browser dropped one of its requests.
+ *
+ * The Windows runner now and then fails a single loopback request with
+ * `net::ERR_NO_BUFFER_SPACE`. A dropped chunk leaves the story unrendered and a
+ * dropped stylesheet leaves it unstyled, so either would fail the capture for
+ * a reason that is not the story's. A request that fails on every attempt is
+ * still reported, with its URL and error.
+ */
+async function openStory(page: Page, url: string, storyId: string): Promise<void> {
+  let dropped: string[] = [];
+  for (let attempt = 1; attempt <= storyLoadAttempts; attempt++) {
+    dropped = [];
+    let onDropped: () => void = () => {};
+    const droppedOnce = new Promise<void>((resolve) => (onDropped = resolve));
+    const record = (request: Request): void => {
+      dropped.push(`${request.url()} ${request.failure()?.errorText ?? ""}`);
+      onDropped();
+    };
+    page.on("requestfailed", record);
+    try {
+      await page.goto(url);
+      const rendered = storyRendered(page, storyId);
+      rendered.catch(() => {});
+      await Promise.race([rendered, droppedOnce]);
+      await page.waitForLoadState("load");
+    } finally {
+      page.off("requestfailed", record);
+    }
+    if (dropped.length === 0) return;
+  }
+  expect(dropped, `requests dropped on each of ${storyLoadAttempts} loads`).toEqual([]);
+}
+
+/** Waits until Storybook shows the story and has finished rendering it. */
+async function storyRendered(page: Page, storyId: string): Promise<void> {
+  await page.waitForFunction(() => document.body.classList.contains("sb-show-main"));
+  await page.waitForFunction((id) => {
+    const preview = (window as unknown as {
+      __STORYBOOK_PREVIEW__?: { storyRenders?: { id: string; phase?: string }[] };
+    }).__STORYBOOK_PREVIEW__;
+    const render = preview?.storyRenders?.find((candidate) => candidate.id === id);
+    return render?.phase === "finished";
+  }, storyId);
+}
+
 for (const storyId of storyIds) {
   for (const theme of themes) {
     test(`${storyId} (${theme})`, async ({ page }) => {
-      await page.goto(
+      await openStory(
+        page,
         `${origin}/iframe.html?id=${storyId}&viewMode=story&globals=theme:${theme}`,
+        storyId,
       );
-
-      await page.waitForFunction(() => document.body.classList.contains("sb-show-main"));
-      await page.waitForFunction((id) => {
-        const preview = (window as unknown as {
-          __STORYBOOK_PREVIEW__?: { storyRenders?: { id: string; phase?: string }[] };
-        }).__STORYBOOK_PREVIEW__;
-        const render = preview?.storyRenders?.find((candidate) => candidate.id === id);
-        return render?.phase === "finished";
-      }, storyId);
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
         .toBe(theme);
