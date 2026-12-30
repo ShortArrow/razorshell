@@ -13,6 +13,9 @@ on:
   # A branch without a pull request gets no run of its own; start one by hand.
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
