@@ -43,6 +43,7 @@
  * so no individual title exists to carry the tag.
  */
 import { test, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import http from "node:http";
@@ -260,6 +261,40 @@ test.beforeAll(async () => {
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+
+/** What the browser asked the static server for during the current test. */
+let requestLog: string[] = [];
+
+test.beforeEach(({ page }) => {
+  requestLog = [];
+  const note = (line: string): void => void requestLog.push(`${new Date().toISOString()} ${line}`);
+  page.on("request", (request) => note(`start ${request.url()}`));
+  page.on("requestfinished", (request) => note(`done ${request.url()}`));
+  page.on("requestfailed", (request) => note(`FAILED ${request.url()} ${request.failure()?.errorText ?? ""}`));
+});
+
+/**
+ * Keeps the request log and, on Windows, the machine's TCP and kernel-pool
+ * state beside a failed test's other output, so a dropped request can be read
+ * afterwards. A passing test writes nothing.
+ */
+test.afterEach(async ({}, testInfo) => {
+  if (testInfo.status === testInfo.expectedStatus) return;
+  await fs.promises.writeFile(testInfo.outputPath("requests.log"), requestLog.join("\n") + "\n");
+  if (process.platform !== "win32") return;
+  const sockets = execFileSync(
+    "powershell",
+    [
+      "-NoProfile",
+      "-Command",
+      "Get-NetTCPConnection | Group-Object State | Format-Table Name,Count -AutoSize | Out-String; " +
+        "Get-CimInstance Win32_PerfRawData_PerfOS_Memory | Select-Object PoolNonpagedBytes,PoolPagedBytes,AvailableMBytes | Format-List | Out-String; " +
+        "netsh int ipv4 show dynamicport tcp",
+    ],
+    { encoding: "utf8" },
+  );
+  await fs.promises.writeFile(testInfo.outputPath("sockets.txt"), sockets);
 });
 
 test.afterAll(async () => {
