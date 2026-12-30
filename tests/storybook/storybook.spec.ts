@@ -279,9 +279,12 @@ test.beforeEach(({ page }) => {
  * state beside a failed test's other output, so a dropped request can be read
  * afterwards. A passing test writes nothing.
  */
-test.afterEach(async ({}, testInfo) => {
+test.afterEach(async ({ page }, testInfo) => {
   if (testInfo.status === testInfo.expectedStatus) return;
-  await fs.promises.writeFile(testInfo.outputPath("requests.log"), requestLog.join("\n") + "\n");
+  await fs.promises.writeFile(
+    testInfo.outputPath("requests.log"),
+    [`page ${page.url()}`, ...requestLog].join("\n") + "\n",
+  );
   if (process.platform !== "win32") return;
   const sockets = execFileSync(
     "powershell",
