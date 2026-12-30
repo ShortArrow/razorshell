@@ -2097,8 +2097,8 @@ test.describe("killed text can be yanked back @C1.15", () => {
   });
 
   test("behaviour K13: given a page that cancels the key first, when Ctrl+K, then razorshell still kills", async () => {
-    await typeFresh("foo bar");
-    await caretTo(3);
+    await typeFresh("ab cd");
+    await caretTo(2);
     await page.evaluate(() => {
       const cancel = (event: KeyboardEvent): void => event.preventDefault();
       (window as unknown as { k13Cancel: typeof cancel }).k13Cancel = cancel;
@@ -2106,7 +2106,7 @@ test.describe("killed text can be yanked back @C1.15", () => {
     });
     try {
       await page.keyboard.press("Control+k");
-      expect((await fieldState(input())).value).toBe("foo");
+      expect((await fieldState(input())).value).toBe("ab");
     } finally {
       await page.evaluate(() => {
         const holder = window as unknown as { k13Cancel: (event: KeyboardEvent) => void };
