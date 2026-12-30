@@ -46,7 +46,7 @@ nor that a whole-file pin still holds the test that mattered.
 | K10 | IME composition in progress | the user presses a bound chord | the chord reaches the IME, the field is untouched | `test/hardening.test.ts`, `test/richtexthint.test.ts` | yes |
 | K11 | IME composition in progress | the user presses Ctrl+W or Ctrl+T | the field is untouched | `tests/e2e/extension.spec.ts: behaviour K11` | yes |
 | K12 | a script on the page dispatches a key event | — | razorshell does nothing | `tests/e2e/extension.spec.ts: synthetic key events are ignored` | yes |
-| K13 | the page has already called preventDefault on the key | the user presses a bound chord | razorshell still runs the chord, because the user chose the chord and the page only cancelled its own default | `test/dispatch.test.ts: behaviour K13` | yes |
+| K13 | the page has already called preventDefault on the key | the user presses a bound chord | razorshell still runs the chord, because the user chose the chord and the page only cancelled its own default | `test/dispatch.test.ts: behaviour K13`, `tests/e2e/extension.spec.ts: behaviour K13` | yes |
 | K14 | the field has a maxlength shorter than the yanked text | the user presses Ctrl+Y | the field holds at most maxlength characters | `tests/e2e/extension.spec.ts: behaviour K14` | yes |
 | K15 | an open shadow root holding an input | the user presses Ctrl+K | the text after the caret is killed | `tests/e2e/extension.spec.ts: behaviour K15` | yes |
 | K16 | the ring holds ten entries | the user presses Ctrl+Y then Alt+Y eleven times | the ring cycles back to the newest entry | `test/killring.test.ts` (the ring's state, not the field) | yes |
