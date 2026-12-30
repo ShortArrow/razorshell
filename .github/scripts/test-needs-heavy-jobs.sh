@@ -85,6 +85,16 @@ else
   failures=$((failures + 1))
 fi
 
+# An empty answer (the script failed inside the echo) must run the jobs,
+# so each job skips only on an explicit `false`.
+gated="$(grep -c -- "if: needs.scope.outputs.heavy != 'false'" "$here/../workflows/ci.yml" || true)"
+if [ "$gated" -eq 3 ]; then
+  echo "ok: the three jobs skip only on an explicit false"
+else
+  echo "FAIL: $gated of the three jobs skip only on an explicit false"
+  failures=$((failures + 1))
+fi
+
 if [ "$failures" -ne 0 ]; then
   echo "$failures example(s) failed"
   exit 1
