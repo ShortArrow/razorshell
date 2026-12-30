@@ -2,9 +2,19 @@ name: CI
 
 on:
   push:
+    branches:
+      - main
+    # A release tag gets the full CI too; release.yml's own checks are ubuntu only.
+    tags:
+      - 'v*'
   pull_request:
     branches:
       - main
+  # A branch without a pull request gets no run of its own; start one by hand.
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   scope:
