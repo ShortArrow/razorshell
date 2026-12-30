@@ -69,6 +69,7 @@ describe("behaviour K4: given a readonly field, when a motion chord is pressed, 
     dispatchKey(event, input, defaultKeymap);
     expect(input.selectionStart).toBe(expected);
     expect(input.value).toBe("foo bar baz");
+    expect(event.defaultPrevented).toBe(true);
     input.remove();
   });
 });
