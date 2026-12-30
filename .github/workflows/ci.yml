@@ -2,9 +2,13 @@ name: CI
 
 on:
   push:
+    branches:
+      - main
   pull_request:
     branches:
       - main
+  # A branch without a pull request gets no run of its own; start one by hand.
+  workflow_dispatch:
 
 jobs:
   check:
