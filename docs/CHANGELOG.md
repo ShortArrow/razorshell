@@ -8,6 +8,8 @@ Design rationale lives in [docs/decisions](decisions/README.md).
 
 ### Changed
 
+- The options page stylesheet is no longer built from class names in
+  README.md, CLAUDE.md or docs/.
 - With text selected, Ctrl+B and Ctrl+F collapse the selection to the
   edge they point at, as the arrow keys do, and Alt+B starts from its
   beginning, instead of stopping inside it. See
