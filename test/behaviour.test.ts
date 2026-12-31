@@ -6,6 +6,7 @@
  *
  * - "the table has rows";
  * - "every table row has an id and exactly six cells";
+ * - "every line of a table below its header and separator is a row";
  * - "row ids are unique";
  * - "every pin names an existing file in a pin root, and its text when
  *   given";
@@ -141,6 +142,16 @@ describe("docs/behaviour.md stays tied to the code", () => {
       .filter((row) => !/^[A-Z]\d+$/.test(row.id) || row.cells.length !== 6)
       .map((row) => row.cells.join(" | "));
     expect(malformed).toEqual([]);
+  });
+
+  test("every line of a table below its header and separator is a row", () => {
+    const blocks = table.split(/\n\s*\n/).map((block) => block.split("\n")).filter((lines) => lines.some((line) => line.trimStart().startsWith("|")));
+    const stray = blocks.flatMap((lines) => {
+      const [header, separator, ...body] = lines;
+      const shape = /^\| # \| Given \| When \| Then \| Pinned \| Today \|$/.test(header) && /^\|(?:---\|){6}$/.test(separator) ? [] : [header];
+      return [...shape, ...body.filter((line) => !/^\| [A-Z]\d+ \|/.test(line) || !rowLines.includes(line))];
+    });
+    expect(stray).toEqual([]);
   });
 
   test("row ids are unique", () => {

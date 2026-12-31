@@ -12,6 +12,9 @@ it is specified but nobody has yet looked.
 
 `test/behaviour.test.ts` fails when the table is empty or a row is
 malformed (it lacks an id like K4 or does not have exactly six cells),
+when a table (a block between blank lines) lacks the exact header and
+separator used below, when any later line in it does not start with
+`| <id> |`,
 when an id repeats, when a pin stops resolving, when a row pins no test,
 when a pin names a file outside the pin roots, or when a pin's
 `behaviour <id>` text names another row or a tag its file does not carry
