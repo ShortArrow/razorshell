@@ -17,6 +17,32 @@ permissions:
   contents: read
 
 jobs:
+  scope:
+    # A change to documents alone skips the three jobs that build and drive
+    # the extension in a browser; they wait for this answer. The jobs still
+    # start and end as skipped, so a required check is never left waiting.
+    name: What the change touches
+    runs-on: ubuntu-latest
+    outputs:
+      heavy: ${{ steps.answer.outputs.heavy }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # The paths are read between the push base / PR base and the head.
+          fetch-depth: 0
+
+      - name: Examples of the answer
+        run: bash .github/scripts/test-needs-heavy-jobs.sh
+
+      - name: Answer whether the heavy jobs are needed
+        id: answer
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          paths="$(git diff --no-renames --name-only "$BASE" "$GITHUB_SHA" || true)"
+          echo "heavy=$(printf '%s\n' "$paths" | bash .github/scripts/needs-heavy-jobs.sh)" >> "$GITHUB_OUTPUT"
+
   check:
     runs-on: ubuntu-latest
     steps:
@@ -51,6 +77,8 @@ jobs:
   # browser's own text handling, such as Selection.modify by word, differs by
   # platform, and a behaviour seen only on ubuntu does not hold there.
   e2e-windows:
+    needs: scope
+    if: needs.scope.outputs.heavy != 'false'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -74,6 +102,8 @@ jobs:
   # until it has passed five pushes to main in a row on this runner; then
   # continue-on-error comes off.
   firefox:
+    needs: scope
+    if: needs.scope.outputs.heavy != 'false'
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
@@ -98,6 +128,8 @@ jobs:
   # empirical; a mismatch here means the baselines and the runner disagree,
   # not that the UI broke.
   snapshots:
+    needs: scope
+    if: needs.scope.outputs.heavy != 'false'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
