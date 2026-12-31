@@ -3031,6 +3031,23 @@ test.describe("case operations, transpose and the newline kill @C1.17", () => {
 
     await page.keyboard.press("Alt+c");
     expect(await fieldState(input())).toEqual({ value: "Hello world", start: 5, end: 5 });
+
+    // behaviour K9
+    await page.keyboard.press("Control+z");
+    expect((await fieldState(input())).value).toBe("hELLO world");
+  });
+
+  test("Alt+L lowercases a word and Ctrl+Z takes it back", async () => {
+    await freshFrame();
+    await typeFresh("HELLO world");
+    await caretTo(0);
+
+    await page.keyboard.press("Alt+l");
+    expect(await fieldState(input())).toEqual({ value: "hello world", start: 5, end: 5 });
+
+    // behaviour K9
+    await page.keyboard.press("Control+z");
+    expect((await fieldState(input())).value).toBe("HELLO world");
   });
 
   test("Alt+T drags the earlier word past the later one", async () => {
@@ -3040,6 +3057,10 @@ test.describe("case operations, transpose and the newline kill @C1.17", () => {
 
     await page.keyboard.press("Alt+t");
     expect(await fieldState(input())).toEqual({ value: "two one", start: 7, end: 7 });
+
+    // behaviour K9
+    await page.keyboard.press("Control+z");
+    expect((await fieldState(input())).value).toBe("one two");
   });
 
   /**
