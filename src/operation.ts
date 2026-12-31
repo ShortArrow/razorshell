@@ -361,7 +361,7 @@ function applyCaseEdit(
     textinput.setSelectionRange(edit.caret, edit.caret);
     return;
   }
-  replaceRangeNatively(textinput, edit.start, edit.end, edit.text);
+  textinput.value = textinput.value.slice(0, edit.start) + edit.text + textinput.value.slice(edit.end);
   textinput.setSelectionRange(edit.caret, edit.caret);
 }
 

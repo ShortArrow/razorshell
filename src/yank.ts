@@ -132,8 +132,7 @@ export function replaceRangeNatively(
   end: number,
   text: string,
 ): void {
-  field.value = field.value.slice(0, start) + text + field.value.slice(end);
-  field.setSelectionRange(start + text.length, start + text.length);
+  replaceRange(field, start, end, text);
 }
 
 /** Selects a range and writes text over it, natively where the engine allows. */
