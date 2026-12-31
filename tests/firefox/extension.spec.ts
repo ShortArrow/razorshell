@@ -196,6 +196,25 @@ test("a chord typed as real input reaches the page trusted and edits the field",
   expect(keydowns.filter((k) => k.key === "k")).toEqual([{ key: "k", trusted: true }]);
 });
 
+test("Ctrl+Z takes back Alt+L, Alt+C and Alt+T in Firefox", async () => {
+  // behaviour K9
+  const cases: [string, string, number, string][] = [
+    ["l", "HELLO world", 0, "hello world"],
+    ["c", "hELLO world", 0, "Hello world"],
+    ["t", "one two", 3, "two one"],
+  ];
+  for (const [key, before, caret, after] of cases) {
+    await freshField(before);
+    await page.$eval("#field", (el, at) => (el as HTMLInputElement).setSelectionRange(at, at), caret);
+    await page.keyboard.down("Alt");
+    await page.keyboard.press(key as Parameters<Page["keyboard"]["press"]>[0]);
+    await page.keyboard.up("Alt");
+    expect(await fieldValue()).toBe(after);
+    await chord("z");
+    expect(await fieldValue()).toBe(before);
+  }
+});
+
 test("the two reclaimed chords are commands Firefox ships with no key", async () => {
   const commands = await extensionPage.evaluate(() => chrome.commands.getAll());
   expect(commands.map(({ name, shortcut }) => ({ name, shortcut }))).toEqual([
