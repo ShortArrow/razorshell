@@ -11,10 +11,9 @@
 # every one is a document:
 #   README.md and CLAUDE.md at the root;
 #   a Markdown file directly in docs/ or docs/decisions/.
-# No test of the three jobs reads those, and no class name in them is used
-# by the extension: Tailwind scans them during the build and adds only rules
-# that match no element. The check job still runs on every
-# change: its unit tests read README.md, docs/behaviour.md and
+# No test of the three jobs reads those files, and Tailwind no longer scans
+# them during the build, so a change to one cannot alter the extension CSS.
+# The check job still runs on every change: its unit tests read README.md, docs/behaviour.md and
 # docs/assurance.md. Prints `true` otherwise, and for a change that names
 # no path, so that an answer that cannot be worked out runs the jobs.
 set -euo pipefail
