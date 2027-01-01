@@ -171,3 +171,20 @@ describe("yank-pop walks the ring in the field and wraps @C1.15", () => {
     expect(seen).toEqual(["two", "one", "three"]);
   });
 });
+
+describe("with ten entries, Alt+Y comes back to the newest @C1.15", () => {
+  // behaviour K16
+  test("U-y10 Ctrl+Y then Alt+Y ten times puts the newest back in the field", () => {
+    const texts = Array.from({ length: 10 }, (_, i) => `kill${i}`);
+    for (const text of texts) {
+      recordKill({ direction: "forward", text, elementToken: {}, caretBefore: 0, caretAfter: 0, storable: true });
+    }
+    const field = makeInput("");
+    dispatchKey(new KeyboardEvent("keydown", { key: "y", ctrlKey: true, cancelable: true }), field, defaultKeymap);
+    const newest = field.value;
+    expect(newest).toBe("kill9");
+
+    for (let i = 0; i < 10; i += 1) dispatchKey(altY(), field, defaultKeymap);
+    expect(field.value).toBe(newest);
+  });
+});
