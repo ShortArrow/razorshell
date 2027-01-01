@@ -24,7 +24,7 @@ import { applyYank, applyYankPop, canYankPop, clearYankRecord } from "../src/yan
 import { canYankPopField } from "../src/operation";
 import { dispatchKey } from "../src/keyhandling";
 import { defaultKeymap } from "../src/keymap";
-import { clearRing } from "../src/killring";
+import { clearRing, recordKill } from "../src/killring";
 
 function makeInput(value: string, start = value.length, end = start): HTMLInputElement {
   const el = document.createElement("input");
@@ -151,4 +151,23 @@ describe("behaviour K8: a yank replaces the selection", () => {
       expect(el.selectionStart).toBe(8);
     },
   );
+});
+
+describe("yank-pop walks the ring in the field and wraps @C1.15", () => {
+  // behaviour K16
+  test("U-y9 Ctrl+Y then Alt+Y past the oldest entry puts the newest back in the field", () => {
+    for (const text of ["one", "two", "three"]) {
+      recordKill({ direction: "forward", text, elementToken: {}, caretBefore: 0, caretAfter: 0, storable: true });
+    }
+    const field = makeInput("");
+    const ctrlY = new KeyboardEvent("keydown", { key: "y", ctrlKey: true, cancelable: true });
+    dispatchKey(ctrlY, field, defaultKeymap);
+    expect(field.value).toBe("three");
+
+    const seen = ["two", "one", "three"].map(() => {
+      dispatchKey(altY(), field, defaultKeymap);
+      return field.value;
+    });
+    expect(seen).toEqual(["two", "one", "three"]);
+  });
 });
