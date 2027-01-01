@@ -3733,10 +3733,18 @@ test.describe("opt-in entries ship unassigned @C1.19", () => {
   test("assigning the suggested chord makes kill whole field reach the content page", async () => {
     await assign("kill_whole_field", "Control+c");
     await seedTextInput("hello world", 5);
+    // behaviour C10
     await page.keyboard.press("Control+c");
     expect(await fieldState(input())).toEqual({ value: "", start: 0, end: 0 });
     await page.keyboard.press("Control+y");
     expect((await fieldState(input())).value).toBe("hello world");
+
+    // behaviour K17
+    await seedTextarea("first\nsecond\nthird", 8);
+    await page.keyboard.press("Control+c");
+    expect((await fieldState(textarea())).value).toBe("");
+    await page.keyboard.press("Control+y");
+    expect((await fieldState(textarea())).value).toBe("first\nsecond\nthird");
   });
 
   test("accept line and open line break a textarea line once assigned", async () => {

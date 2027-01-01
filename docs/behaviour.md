@@ -49,7 +49,7 @@ holds the test that mattered.
 | C7 | a word after the caret | the user presses Alt+U, Alt+L or Alt+C | the word is upper-cased, lower-cased or capitalized | `test/caseops.test.ts`, `test/caseapply.test.ts`, `tests/e2e/extension.spec.ts: behaviour C7` (a text field in the browser) | yes |
 | C8 | two words around the caret | the user presses Alt+T | the words swap | `test/caseapply.test.ts`, `tests/e2e/extension.spec.ts: behaviour C8` (a text field in the browser) | yes |
 | C9 | text before the caret, the chords assigned on the shortcuts page | the user presses Ctrl+W or Ctrl+T | the word before the caret is killed, or the two characters around it swap | `test/reclaimedregion.test.ts`, `test/reclaimedflow.test.ts`, `tests/e2e/extension.spec.ts: behaviour C9` (the two commands run in a text field; the keys themselves cannot be pressed from a test) | yes |
-| C10 | kill whole field, accept line or open line assigned on the options page | the user presses its chord | the field is emptied onto the ring, the form submits, or a line opens after the caret | `test/optin.test.ts` | yes |
+| C10 | kill whole field, accept line or open line assigned on the options page | the user presses its chord | the field is emptied onto the ring, the form submits, or a line opens after the caret | `test/optin.test.ts`, `tests/e2e/extension.spec.ts: behaviour C10` (a text field in the browser) | yes |
 
 ## Keys in a text field
 
@@ -71,7 +71,7 @@ holds the test that mattered.
 | K14 | the field has a maxlength shorter than the yanked text | the user presses Ctrl+Y | the field holds at most maxlength characters | `tests/e2e/extension.spec.ts: behaviour K14` | yes |
 | K15 | an open shadow root holding an input | the user presses Ctrl+K | the text after the caret is killed | `tests/e2e/extension.spec.ts: behaviour K15` | yes |
 | K16 | the ring holds ten entries | the user presses Ctrl+Y then Alt+Y ten times | the field shows the newest entry again | `test/killring.test.ts` (the ring's state), `test/yank.test.ts: behaviour K16` (the field, with three and with ten entries) | yes |
-| K17 | a textarea with several lines | the user runs kill whole field | the whole multi-line value goes onto the ring | `test/optin.test.ts: empties the field and puts the whole value on the ring` | yes |
+| K17 | a textarea with several lines | the user runs kill whole field | the whole multi-line value goes onto the ring | `test/optin.test.ts: empties the field and puts the whole value on the ring`, `tests/e2e/extension.spec.ts: behaviour K17` (a textarea in the browser) | yes |
 | K18 | a search, url or tel input in a form | the user runs accept line | the form submits when its value is valid, as Enter would | `test/optin.test.ts: behaviour K18` | yes |
 
 ## Rich text
