@@ -306,6 +306,7 @@ test.describe("content script keybindings", () => {
     await input.click();
     await page.keyboard.press("End");
 
+    // behaviour C1
     await page.keyboard.press("Control+a");
     await expect.poll(() => fieldState(input)).toEqual({
       value: "hello world new order",
@@ -347,6 +348,7 @@ test.describe("content script keybindings", () => {
     const input = page.locator('input[type="text"]').first();
     await page.keyboard.press("Control+a");
     for (let i = 0; i < 5; i++) await page.keyboard.press("Control+f");
+    // behaviour C2
     await page.keyboard.press("Control+k");
     expect(await fieldState(input)).toEqual({ value: "hello", start: 5, end: 5 });
 
@@ -2476,6 +2478,7 @@ test.describe("word kills, character deletes and undo @C1.16", () => {
     await freshFrame();
     await typeFresh("hello world");
     await caretTo(6);
+    // behaviour C3
     await page.keyboard.press("Alt+d");
     expect((await fieldState(input())).value).toBe("hello ");
 
@@ -2584,6 +2587,7 @@ test.describe("word kills, character deletes and undo @C1.16", () => {
     expect((await fieldState(input())).value).toBe("a\u{1F600}b");
 
     await caretTo(1);
+    // behaviour C4
     await page.keyboard.press("Control+d");
 
     const after = (await fieldState(input())).value;
@@ -2759,6 +2763,7 @@ test.describe("delete horizontal space @C1.16", () => {
     await typeFresh("one     two");
     await caretTo(5);
 
+    // behaviour C5
     await page.keyboard.press("Alt+Backslash");
     expect(await fieldState(input())).toEqual({ value: "onetwo", start: 3, end: 3 });
 
@@ -2870,6 +2875,7 @@ test.describe("revert line @C1.16", () => {
     await clickAndAppend(input(), " extra");
     await watch(input());
 
+    // behaviour C6
     await page.keyboard.press("Alt+r");
     expect(await fieldState(input())).toEqual({ value: "hello world new order", start: 21, end: 21 });
     expect(await seen(input())).toEqual({ inputs: 1, prevented: [true] });
@@ -3018,6 +3024,7 @@ test.describe("case operations, transpose and the newline kill @C1.17", () => {
     await typeFresh("hello world");
     await caretTo(0);
 
+    // behaviour C7
     await page.keyboard.press("Alt+u");
     expect(await fieldState(input())).toEqual({ value: "HELLO world", start: 5, end: 5 });
 
@@ -3056,6 +3063,7 @@ test.describe("case operations, transpose and the newline kill @C1.17", () => {
     await typeFresh("one two");
     await caretTo(3);
 
+    // behaviour C8
     await page.keyboard.press("Alt+t");
     expect(await fieldState(input())).toEqual({ value: "two one", start: 7, end: 7 });
 

@@ -40,14 +40,14 @@ holds the test that mattered.
 
 | # | Given | When | Then | Pinned | Today |
 |---|---|---|---|---|---|
-| C1 | text in a field | the user presses Ctrl+A or Ctrl+E | the caret goes to the start or end of the line | `test/operation.test.ts` | yes |
-| C2 | text in a field | the user presses Ctrl+K or Ctrl+U | the text after or before the caret is killed onto the ring | `test/killregion.test.ts`, `test/killapply.test.ts` | yes |
-| C3 | text in a field | the user presses Alt+D or Alt+Backspace | the word after or before the caret is killed | `test/wordkill.test.ts`, `test/wordregion.test.ts` | yes |
-| C4 | text in a field | the user presses Ctrl+D or Ctrl+H | the character after or before the caret is deleted, a whole grapheme cluster at a time | `test/wordkill.test.ts`, `test/graphemefallback.test.ts` | yes |
-| C5 | spaces around the caret | the user presses Alt+\ | the spaces and tabs around the caret are removed | `test/horizontalspace.test.ts` | yes |
-| C6 | a field edited since it gained focus | the user presses Alt+R | the field returns to its value at focus | `test/revertline.test.ts` | yes |
-| C7 | a word after the caret | the user presses Alt+U, Alt+L or Alt+C | the word is upper-cased, lower-cased or capitalized | `test/caseops.test.ts`, `test/caseapply.test.ts` | yes |
-| C8 | two words around the caret | the user presses Alt+T | the words swap | `test/caseapply.test.ts` | yes |
+| C1 | text in a field | the user presses Ctrl+A or Ctrl+E | the caret goes to the start or end of the line | `test/operation.test.ts`, `tests/e2e/extension.spec.ts: behaviour C1` (a text field in the browser) | yes |
+| C2 | text in a field | the user presses Ctrl+K or Ctrl+U | the text after or before the caret is killed onto the ring | `test/killregion.test.ts`, `test/killapply.test.ts`, `tests/e2e/extension.spec.ts: behaviour C2` (a text field in the browser) | yes |
+| C3 | text in a field | the user presses Alt+D or Alt+Backspace | the word after or before the caret is killed | `test/wordkill.test.ts`, `test/wordregion.test.ts`, `tests/e2e/extension.spec.ts: behaviour C3` (a text field in the browser) | yes |
+| C4 | text in a field | the user presses Ctrl+D or Ctrl+H | the character after or before the caret is deleted, a whole grapheme cluster at a time | `test/wordkill.test.ts`, `test/graphemefallback.test.ts`, `tests/e2e/extension.spec.ts: behaviour C4` (a text field in the browser) | yes |
+| C5 | spaces around the caret | the user presses Alt+\ | the spaces and tabs around the caret are removed | `test/horizontalspace.test.ts`, `tests/e2e/extension.spec.ts: behaviour C5` (a text field in the browser) | yes |
+| C6 | a field edited since it gained focus | the user presses Alt+R | the field returns to its value at focus | `test/revertline.test.ts`, `tests/e2e/extension.spec.ts: behaviour C6` (a text field in the browser) | yes |
+| C7 | a word after the caret | the user presses Alt+U, Alt+L or Alt+C | the word is upper-cased, lower-cased or capitalized | `test/caseops.test.ts`, `test/caseapply.test.ts`, `tests/e2e/extension.spec.ts: behaviour C7` (a text field in the browser) | yes |
+| C8 | two words around the caret | the user presses Alt+T | the words swap | `test/caseapply.test.ts`, `tests/e2e/extension.spec.ts: behaviour C8` (a text field in the browser) | yes |
 | C9 | text before the caret, the chords assigned on the shortcuts page | the user presses Ctrl+W or Ctrl+T | the word before the caret is killed, or the two characters around it swap | `test/reclaimedregion.test.ts`, `test/reclaimedflow.test.ts` | yes |
 | C10 | kill whole field, accept line or open line assigned on the options page | the user presses its chord | the field is emptied onto the ring, the form submits, or a line opens after the caret | `test/optin.test.ts` | yes |
 
