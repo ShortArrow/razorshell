@@ -88,7 +88,7 @@ holds the test that mattered.
 |---|---|---|---|---|---|
 | U1 | a rule list | the user opens a page | the first matching rule decides, or the default action | `test/urlrules.test.ts`, `src/ui/url.stories.tsx`, `tests/e2e/extension.spec.ts` | yes |
 | U2 | a pattern that is malformed or backtracks catastrophically | the user saves it | the options page refuses it and says why | `test/urlrules.test.ts`, `src/ui/url.stories.tsx: CatastrophicPattern` | yes |
-| U3 | a page that just became denied | the user presses Ctrl+Y | nothing from before is yanked | `test/contentpolicy.test.ts` | yes |
+| U3 | a page that just became denied | the user presses Ctrl+Y | nothing from before is yanked | `test/contentpolicy.test.ts`, `tests/e2e/extension.spec.ts: behaviour U3` (a text field in the browser) | yes |
 
 ## Settings
 

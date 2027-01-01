@@ -2244,6 +2244,7 @@ test.describe("killed text can be yanked back @C1.15", () => {
     // the text half of the pop's check still verifies, so only the record's own
     // lifetime decides the outcome.
     await caretTo("disposable".length);
+    // behaviour U3
     await page.keyboard.press("Control+y");
     expect((await fieldState(input())).value).toBe("disposable");
 
