@@ -40,16 +40,16 @@ holds the test that mattered.
 
 | # | Given | When | Then | Pinned | Today |
 |---|---|---|---|---|---|
-| C1 | text in a field | the user presses Ctrl+A or Ctrl+E | the caret goes to the start or end of the line | `test/operation.test.ts` | yes |
-| C2 | text in a field | the user presses Ctrl+K or Ctrl+U | the text after or before the caret is killed onto the ring | `test/killregion.test.ts`, `test/killapply.test.ts` | yes |
-| C3 | text in a field | the user presses Alt+D or Alt+Backspace | the word after or before the caret is killed | `test/wordkill.test.ts`, `test/wordregion.test.ts` | yes |
-| C4 | text in a field | the user presses Ctrl+D or Ctrl+H | the character after or before the caret is deleted, a whole grapheme cluster at a time | `test/wordkill.test.ts`, `test/graphemefallback.test.ts` | yes |
-| C5 | spaces around the caret | the user presses Alt+\ | the spaces and tabs around the caret are removed | `test/horizontalspace.test.ts` | yes |
-| C6 | a field edited since it gained focus | the user presses Alt+R | the field returns to its value at focus | `test/revertline.test.ts` | yes |
-| C7 | a word after the caret | the user presses Alt+U, Alt+L or Alt+C | the word is upper-cased, lower-cased or capitalized | `test/caseops.test.ts`, `test/caseapply.test.ts` | yes |
-| C8 | two words around the caret | the user presses Alt+T | the words swap | `test/caseapply.test.ts` | yes |
-| C9 | text before the caret, the chords assigned on the shortcuts page | the user presses Ctrl+W or Ctrl+T | the word before the caret is killed, or the two characters around it swap | `test/reclaimedregion.test.ts`, `test/reclaimedflow.test.ts` | yes |
-| C10 | kill whole field, accept line or open line assigned on the options page | the user presses its chord | the field is emptied onto the ring, the form submits, or a line opens after the caret | `test/optin.test.ts` | yes |
+| C1 | text in a field | the user presses Ctrl+A or Ctrl+E | the caret goes to the start or end of the line | `test/operation.test.ts`, `tests/e2e/extension.spec.ts: behaviour C1` (a text field in the browser) | yes |
+| C2 | text in a field | the user presses Ctrl+K or Ctrl+U | the text after or before the caret is killed onto the ring | `test/killregion.test.ts`, `test/killapply.test.ts`, `tests/e2e/extension.spec.ts: behaviour C2` (a text field in the browser) | yes |
+| C3 | text in a field | the user presses Alt+D or Alt+Backspace | the word after or before the caret is killed | `test/wordkill.test.ts`, `test/wordregion.test.ts`, `tests/e2e/extension.spec.ts: behaviour C3` (a text field in the browser) | yes |
+| C4 | text in a field | the user presses Ctrl+D or Ctrl+H | the character after or before the caret is deleted, a whole grapheme cluster at a time | `test/wordkill.test.ts`, `test/graphemefallback.test.ts`, `tests/e2e/extension.spec.ts: behaviour C4` (a text field in the browser) | yes |
+| C5 | spaces around the caret | the user presses Alt+\ | the spaces and tabs around the caret are removed | `test/horizontalspace.test.ts`, `tests/e2e/extension.spec.ts: behaviour C5` (a text field in the browser) | yes |
+| C6 | a field edited since it gained focus | the user presses Alt+R | the field returns to its value at focus | `test/revertline.test.ts`, `tests/e2e/extension.spec.ts: behaviour C6` (a text field in the browser) | yes |
+| C7 | a word after the caret | the user presses Alt+U, Alt+L or Alt+C | the word is upper-cased, lower-cased or capitalized | `test/caseops.test.ts`, `test/caseapply.test.ts`, `tests/e2e/extension.spec.ts: behaviour C7` (a text field in the browser) | yes |
+| C8 | two words around the caret | the user presses Alt+T | the words swap | `test/caseapply.test.ts`, `tests/e2e/extension.spec.ts: behaviour C8` (a text field in the browser) | yes |
+| C9 | text before the caret, the chords assigned on the shortcuts page | the user presses Ctrl+W or Ctrl+T | the word before the caret is killed, or the two characters around it swap | `test/reclaimedregion.test.ts`, `test/reclaimedflow.test.ts`, `tests/e2e/extension.spec.ts: behaviour C9` (the two commands run in a text field; the keys themselves cannot be pressed from a test) | yes |
+| C10 | kill whole field, accept line or open line assigned on the options page | the user presses its chord | the field is emptied onto the ring, the form submits, or a line opens after the caret | `test/optin.test.ts`, `tests/e2e/extension.spec.ts: behaviour C10` (a text field in the browser) | yes |
 
 ## Keys in a text field
 
@@ -57,10 +57,10 @@ holds the test that mattered.
 |---|---|---|---|---|---|
 | K1 | a text, search, url, tel or password input, or a textarea, on an allowed page | the user presses a bound chord | the field changes as the command says and the page sees no key | `test/targets.test.ts`, `test/operation.test.ts`, `tests/e2e/extension.spec.ts` | yes |
 | K2 | an email or number input, or a closed shadow root | the user presses Ctrl+A | the browser's own behaviour runs | `test/targets.test.ts`, `tests/e2e/extension.spec.ts: email input keeps native select-all`, `tests/e2e/extension.spec.ts: closed shadow root is out of reach` | yes |
-| K3 | a readonly or disabled field | the user presses an editing chord | the value stays as it was | `test/killapply.test.ts`, `test/caseapply.test.ts`, `test/wordkill.test.ts`, `test/revertline.test.ts` | yes |
+| K3 | a readonly or disabled field | the user presses an editing chord | the value stays as it was | `test/killapply.test.ts`, `test/caseapply.test.ts`, `test/wordkill.test.ts`, `test/revertline.test.ts`, `tests/e2e/extension.spec.ts: behaviour K3` (Ctrl+K in a readonly text field in the browser) | yes |
 | K4 | a readonly field | the user presses a motion chord (Ctrl+F, Alt+F) | the caret moves, the text stays and the page never sees the chord, as in an editable field | `test/dispatch.test.ts: behaviour K4` | yes |
 | K5 | the caret before an emoji or other character outside the BMP | the user presses Ctrl+F or Ctrl+B | the caret moves over the whole character | `test/operation.test.ts: (behaviour K5)` | yes |
-| K6 | text in a field | the user presses Alt+F or Alt+B | the caret lands on the word edge ADR-0013 defines | `test/endofword.test.ts`, `test/topofword.test.ts` (pure functions only) | yes |
+| K6 | text in a field | the user presses Alt+F or Alt+B | the caret lands on the word edge ADR-0013 defines | `test/endofword.test.ts`, `test/topofword.test.ts` (pure functions), `tests/e2e/extension.spec.ts: behaviour K6` (the caret in a text field) | yes |
 | K7 | a non-empty selection | the user presses a motion chord | Ctrl+B and Ctrl+F collapse it to the edge they point at; Alt+B and Alt+F move from that edge | `test/operation.test.ts: behaviour K7`, `test/richword.test.ts`, `tests/e2e/extension.spec.ts: behaviour K7` | yes |
 | K8 | a non-empty selection | the user presses Ctrl+Y | the yanked text replaces the selection | `test/yank.test.ts: behaviour K8` | yes |
 | K9 | a kill or a case change just ran | the user presses Ctrl+Shift+_ or Ctrl+/, or the browser's own undo | the field returns to its state before it | `tests/e2e/extension.spec.ts` (Ctrl+Shift+_ and Ctrl+/ after a kill; the browser's undo after Alt+U), `tests/e2e/extension.spec.ts: behaviour K9` (the browser's undo after Alt+L, Alt+C, Alt+T), `tests/firefox/extension.spec.ts: behaviour K9` (the same in Firefox) | yes |
@@ -71,7 +71,7 @@ holds the test that mattered.
 | K14 | the field has a maxlength shorter than the yanked text | the user presses Ctrl+Y | the field holds at most maxlength characters | `tests/e2e/extension.spec.ts: behaviour K14` | yes |
 | K15 | an open shadow root holding an input | the user presses Ctrl+K | the text after the caret is killed | `tests/e2e/extension.spec.ts: behaviour K15` | yes |
 | K16 | the ring holds ten entries | the user presses Ctrl+Y then Alt+Y ten times | the field shows the newest entry again | `test/killring.test.ts` (the ring's state), `test/yank.test.ts: behaviour K16` (the field, with three and with ten entries) | yes |
-| K17 | a textarea with several lines | the user runs kill whole field | the whole multi-line value goes onto the ring | `test/optin.test.ts: empties the field and puts the whole value on the ring` | yes |
+| K17 | a textarea with several lines | the user runs kill whole field | the whole multi-line value goes onto the ring | `test/optin.test.ts: empties the field and puts the whole value on the ring`, `tests/e2e/extension.spec.ts: behaviour K17` (a textarea in the browser) | yes |
 | K18 | a search, url or tel input in a form | the user runs accept line | the form submits when its value is valid, as Enter would | `test/optin.test.ts: behaviour K18` | yes |
 
 ## Rich text
@@ -88,7 +88,7 @@ holds the test that mattered.
 |---|---|---|---|---|---|
 | U1 | a rule list | the user opens a page | the first matching rule decides, or the default action | `test/urlrules.test.ts`, `src/ui/url.stories.tsx`, `tests/e2e/extension.spec.ts` | yes |
 | U2 | a pattern that is malformed or backtracks catastrophically | the user saves it | the options page refuses it and says why | `test/urlrules.test.ts`, `src/ui/url.stories.tsx: CatastrophicPattern` | yes |
-| U3 | a page that just became denied | the user presses Ctrl+Y | nothing from before is yanked | `test/contentpolicy.test.ts` | yes |
+| U3 | a page that just became denied | the user presses Ctrl+Y | nothing from before is yanked | `test/contentpolicy.test.ts`, `tests/e2e/extension.spec.ts: behaviour U3` (a text field in the browser) | yes |
 
 ## Settings
 

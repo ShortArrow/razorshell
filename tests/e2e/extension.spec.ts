@@ -306,6 +306,7 @@ test.describe("content script keybindings", () => {
     await input.click();
     await page.keyboard.press("End");
 
+    // behaviour C1
     await page.keyboard.press("Control+a");
     await expect.poll(() => fieldState(input)).toEqual({
       value: "hello world new order",
@@ -320,6 +321,7 @@ test.describe("content script keybindings", () => {
       end: 21,
     });
 
+    // behaviour K6
     await page.keyboard.press("Alt+b");
     expect(await fieldState(input)).toEqual({
       value: "hello world new order",
@@ -346,6 +348,7 @@ test.describe("content script keybindings", () => {
     const input = page.locator('input[type="text"]').first();
     await page.keyboard.press("Control+a");
     for (let i = 0; i < 5; i++) await page.keyboard.press("Control+f");
+    // behaviour C2
     await page.keyboard.press("Control+k");
     expect(await fieldState(input)).toEqual({ value: "hello", start: 5, end: 5 });
 
@@ -1935,6 +1938,7 @@ test.describe("a kill behaves like a native deletion @C1.14", () => {
       el.readOnly = true;
     });
 
+    // behaviour K3
     await page.keyboard.press("Control+k");
     expect((await fieldState(input())).value).toBe("read only text");
 
@@ -2240,6 +2244,7 @@ test.describe("killed text can be yanked back @C1.15", () => {
     // the text half of the pop's check still verifies, so only the record's own
     // lifetime decides the outcome.
     await caretTo("disposable".length);
+    // behaviour U3
     await page.keyboard.press("Control+y");
     expect((await fieldState(input())).value).toBe("disposable");
 
@@ -2475,6 +2480,7 @@ test.describe("word kills, character deletes and undo @C1.16", () => {
     await freshFrame();
     await typeFresh("hello world");
     await caretTo(6);
+    // behaviour C3
     await page.keyboard.press("Alt+d");
     expect((await fieldState(input())).value).toBe("hello ");
 
@@ -2583,6 +2589,7 @@ test.describe("word kills, character deletes and undo @C1.16", () => {
     expect((await fieldState(input())).value).toBe("a\u{1F600}b");
 
     await caretTo(1);
+    // behaviour C4
     await page.keyboard.press("Control+d");
 
     const after = (await fieldState(input())).value;
@@ -2758,6 +2765,7 @@ test.describe("delete horizontal space @C1.16", () => {
     await typeFresh("one     two");
     await caretTo(5);
 
+    // behaviour C5
     await page.keyboard.press("Alt+Backslash");
     expect(await fieldState(input())).toEqual({ value: "onetwo", start: 3, end: 3 });
 
@@ -2869,6 +2877,7 @@ test.describe("revert line @C1.16", () => {
     await clickAndAppend(input(), " extra");
     await watch(input());
 
+    // behaviour C6
     await page.keyboard.press("Alt+r");
     expect(await fieldState(input())).toEqual({ value: "hello world new order", start: 21, end: 21 });
     expect(await seen(input())).toEqual({ inputs: 1, prevented: [true] });
@@ -3017,6 +3026,7 @@ test.describe("case operations, transpose and the newline kill @C1.17", () => {
     await typeFresh("hello world");
     await caretTo(0);
 
+    // behaviour C7
     await page.keyboard.press("Alt+u");
     expect(await fieldState(input())).toEqual({ value: "HELLO world", start: 5, end: 5 });
 
@@ -3055,6 +3065,7 @@ test.describe("case operations, transpose and the newline kill @C1.17", () => {
     await typeFresh("one two");
     await caretTo(3);
 
+    // behaviour C8
     await page.keyboard.press("Alt+t");
     expect(await fieldState(input())).toEqual({ value: "two one", start: 7, end: 7 });
 
@@ -3237,6 +3248,7 @@ test.describe("the reclaimed chords route to the focused field @C1.18", () => {
       }
       await cdp.send("Input.insertText", { text: "か" });
       expect((await fieldState(input())).value).toBe("foo bar か");
+      // behaviour C9
       await runOperation("transpose_chars");
       expect((await fieldState(input())).value).toBe("foo barか ");
       await runOperation("unix_word_rubout");
@@ -3722,10 +3734,18 @@ test.describe("opt-in entries ship unassigned @C1.19", () => {
   test("assigning the suggested chord makes kill whole field reach the content page", async () => {
     await assign("kill_whole_field", "Control+c");
     await seedTextInput("hello world", 5);
+    // behaviour C10
     await page.keyboard.press("Control+c");
     expect(await fieldState(input())).toEqual({ value: "", start: 0, end: 0 });
     await page.keyboard.press("Control+y");
     expect((await fieldState(input())).value).toBe("hello world");
+
+    // behaviour K17
+    await seedTextarea("first\nsecond\nthird", 8);
+    await page.keyboard.press("Control+c");
+    expect((await fieldState(textarea())).value).toBe("");
+    await page.keyboard.press("Control+y");
+    expect((await fieldState(textarea())).value).toBe("first\nsecond\nthird");
   });
 
   test("accept line and open line break a textarea line once assigned", async () => {
