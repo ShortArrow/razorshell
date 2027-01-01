@@ -48,7 +48,7 @@ holds the test that mattered.
 | C6 | a field edited since it gained focus | the user presses Alt+R | the field returns to its value at focus | `test/revertline.test.ts`, `tests/e2e/extension.spec.ts: behaviour C6` (a text field in the browser) | yes |
 | C7 | a word after the caret | the user presses Alt+U, Alt+L or Alt+C | the word is upper-cased, lower-cased or capitalized | `test/caseops.test.ts`, `test/caseapply.test.ts`, `tests/e2e/extension.spec.ts: behaviour C7` (a text field in the browser) | yes |
 | C8 | two words around the caret | the user presses Alt+T | the words swap | `test/caseapply.test.ts`, `tests/e2e/extension.spec.ts: behaviour C8` (a text field in the browser) | yes |
-| C9 | text before the caret, the chords assigned on the shortcuts page | the user presses Ctrl+W or Ctrl+T | the word before the caret is killed, or the two characters around it swap | `test/reclaimedregion.test.ts`, `test/reclaimedflow.test.ts` | yes |
+| C9 | text before the caret, the chords assigned on the shortcuts page | the user presses Ctrl+W or Ctrl+T | the word before the caret is killed, or the two characters around it swap | `test/reclaimedregion.test.ts`, `test/reclaimedflow.test.ts`, `tests/e2e/extension.spec.ts: behaviour C9` (the two commands run in a text field; the keys themselves cannot be pressed from a test) | yes |
 | C10 | kill whole field, accept line or open line assigned on the options page | the user presses its chord | the field is emptied onto the ring, the form submits, or a line opens after the caret | `test/optin.test.ts` | yes |
 
 ## Keys in a text field
@@ -57,7 +57,7 @@ holds the test that mattered.
 |---|---|---|---|---|---|
 | K1 | a text, search, url, tel or password input, or a textarea, on an allowed page | the user presses a bound chord | the field changes as the command says and the page sees no key | `test/targets.test.ts`, `test/operation.test.ts`, `tests/e2e/extension.spec.ts` | yes |
 | K2 | an email or number input, or a closed shadow root | the user presses Ctrl+A | the browser's own behaviour runs | `test/targets.test.ts`, `tests/e2e/extension.spec.ts: email input keeps native select-all`, `tests/e2e/extension.spec.ts: closed shadow root is out of reach` | yes |
-| K3 | a readonly or disabled field | the user presses an editing chord | the value stays as it was | `test/killapply.test.ts`, `test/caseapply.test.ts`, `test/wordkill.test.ts`, `test/revertline.test.ts` | yes |
+| K3 | a readonly or disabled field | the user presses an editing chord | the value stays as it was | `test/killapply.test.ts`, `test/caseapply.test.ts`, `test/wordkill.test.ts`, `test/revertline.test.ts`, `tests/e2e/extension.spec.ts: behaviour K3` (Ctrl+K in a readonly text field in the browser) | yes |
 | K4 | a readonly field | the user presses a motion chord (Ctrl+F, Alt+F) | the caret moves, the text stays and the page never sees the chord, as in an editable field | `test/dispatch.test.ts: behaviour K4` | yes |
 | K5 | the caret before an emoji or other character outside the BMP | the user presses Ctrl+F or Ctrl+B | the caret moves over the whole character | `test/operation.test.ts: (behaviour K5)` | yes |
 | K6 | text in a field | the user presses Alt+F or Alt+B | the caret lands on the word edge ADR-0013 defines | `test/endofword.test.ts`, `test/topofword.test.ts` (pure functions), `tests/e2e/extension.spec.ts: behaviour K6` (the caret in a text field) | yes |

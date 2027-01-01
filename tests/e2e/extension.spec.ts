@@ -1938,6 +1938,7 @@ test.describe("a kill behaves like a native deletion @C1.14", () => {
       el.readOnly = true;
     });
 
+    // behaviour K3
     await page.keyboard.press("Control+k");
     expect((await fieldState(input())).value).toBe("read only text");
 
@@ -3246,6 +3247,7 @@ test.describe("the reclaimed chords route to the focused field @C1.18", () => {
       }
       await cdp.send("Input.insertText", { text: "か" });
       expect((await fieldState(input())).value).toBe("foo bar か");
+      // behaviour C9
       await runOperation("transpose_chars");
       expect((await fieldState(input())).value).toBe("foo barか ");
       await runOperation("unix_word_rubout");
