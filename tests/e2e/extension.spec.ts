@@ -320,6 +320,7 @@ test.describe("content script keybindings", () => {
       end: 21,
     });
 
+    // behaviour K6
     await page.keyboard.press("Alt+b");
     expect(await fieldState(input)).toEqual({
       value: "hello world new order",
