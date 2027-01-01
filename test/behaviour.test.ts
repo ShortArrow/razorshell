@@ -2,25 +2,42 @@
 /**
  * The drift gate for `docs/behaviour.md`.
  *
- * The table states what each user action should do and which test pins it.
- * This test ties the table to the code so neither can move alone:
+ * It runs these checks:
  *
- * - every pin in the Pinned column, a backticked repo path optionally
- *   followed by `: <text>`, names a file that exists and, when text is given,
- *   a file that contains that text, so renaming or removing a pinned test
- *   fails here;
- * - a row whose Today reads yes has at least one pin, and a row without pins
- *   does not read yes;
- * - every command the keymap and the browser-managed chords register appears
- *   in the table, by its default chord or, for an unassigned command, by its
- *   label, and every chord the table writes is one of those defaults;
- * - row ids are unique.
+ * - "the table has rows";
+ * - "every table row has an id and exactly six cells";
+ * - "every line of a table below its header and separator is a row";
+ * - "row ids are unique";
+ * - "every pin names an existing file in a pin root, and its text when
+ *   given";
+ * - "a row reading yes has a pin, and a row without pins does not read
+ *   yes";
+ * - "every row names a test";
+ * - "a pin that names a row by its tag names its own row";
+ * - "every test tagged with a row is pinned by that row";
+ * - "every registered command appears in the table";
+ * - "every chord the table writes is a default binding".
  *
- * What it cannot tie: that a row's Then is what the pinned test asserts. A
- * pin proves only that the named file, or text in it, exists; a whole-file
- * pin survives the removal of the one test that mattered. An unassigned
- * command is found by its label anywhere in the rows, so a row that only
- * mentions it in passing counts as covering it.
+ * A pin names a file in one of these roots: top-level `test/*.test.ts`,
+ * any `*.spec.ts` under `tests/`, or top-level `src/ui/*.stories.tsx`, optionally
+ * with text the file must contain. Every row pins at least one test; a
+ * yes row has a pin. A pin whose text contains `behaviour <id>` names its
+ * own row, and its file contains that exact tag. Per file, a row that
+ * pins the file, with any text or none, satisfies every tag in it that names that row. The
+ * gate file itself is not scanned. Every registered command appears in
+ * Given, When or Then by substring matching on its default chord, or by
+ * its label when unassigned.
+ *
+ * The chord check extracts whole chords and tests exact membership among
+ * defaults. It only checks chords in Given, When, Then or Today when they
+ * are followed by whitespace, `|`, comma, semicolon, `)`, a
+ * sentence-ending period, or cell end, and their key does not start with
+ * a digit. Chords written otherwise, such as in backticks, before a
+ * colon, or `Ctrl+1`, are not checked.
+ *
+ * What it cannot tie: a pin or tag does not prove that the test asserts
+ * the row's Then. A whole-file pin survives removal of the test that
+ * mattered. Tagged files outside the pin roots are not scanned.
  */
 import { describe, expect, test } from "vitest";
 import fs from "node:fs";
@@ -89,6 +106,30 @@ function normalizeChord(written: string): string {
   return [...ordered, ...unknown, key.length === 1 ? key.toUpperCase() : key].join("+");
 }
 
+/** A test names the row it pins as `behaviour <id>`. */
+const rowTag = /\bbehaviour ([A-Z]\d+)\b/g;
+
+/** Every test or story file that names a row, with the rows it names. */
+function taggedFiles(): { file: string; ids: string[] }[] {
+  const walk = (dir: string): string[] =>
+    fs.readdirSync(path.join(repoRoot, dir), { withFileTypes: true }).flatMap((entry) => {
+      const rel = `${dir}/${entry.name}`;
+      return entry.isDirectory() ? walk(rel) : [rel];
+    });
+  return ["test", "tests", "src/ui"]
+    .flatMap(walk)
+    .filter((file) => file !== "test/behaviour.test.ts" && pinRoots.some((root) => root.test(file)))
+    .map((file) => ({ file, ids: tagsIn(file) }))
+    .filter(({ ids }) => ids.length > 0);
+}
+
+/** The row ids a file names as whole `behaviour <id>` tags; none when the file is missing. */
+function tagsIn(file: string): string[] {
+  const full = path.join(repoRoot, file);
+  if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return [];
+  return [...new Set([...fs.readFileSync(full, "utf8").matchAll(rowTag)].map(([, id]) => id))];
+}
+
 const pinRoots = [/^test\/[^/]+\.test\.ts$/, /^tests\/.+\.spec\.ts$/, /^src\/ui\/[^/]+\.stories\.tsx$/];
 
 describe("docs/behaviour.md stays tied to the code", () => {
@@ -96,11 +137,21 @@ describe("docs/behaviour.md stays tied to the code", () => {
     expect(rows.length).toBeGreaterThan(0);
   });
 
-  test("every table row has an id and six cells", () => {
+  test("every table row has an id and exactly six cells", () => {
     const malformed = rows
       .filter((row) => !/^[A-Z]\d+$/.test(row.id) || row.cells.length !== 6)
       .map((row) => row.cells.join(" | "));
     expect(malformed).toEqual([]);
+  });
+
+  test("every line of a table below its header and separator is a row", () => {
+    const blocks = table.split(/\n\s*\n/).map((block) => block.split("\n")).filter((lines) => lines.some((line) => line.trimStart().startsWith("|")));
+    const stray = blocks.flatMap((lines) => {
+      const [header, separator, ...body] = lines;
+      const shape = /^\| # \| Given \| When \| Then \| Pinned \| Today \|$/.test(header) && /^\|(?:---\|){6}$/.test(separator) ? [] : [header];
+      return [...shape, ...body.filter((line) => !/^\| [A-Z]\d+ \|/.test(line) || !rowLines.includes(line))];
+    });
+    expect(stray).toEqual([]);
   });
 
   test("row ids are unique", () => {
@@ -108,7 +159,7 @@ describe("docs/behaviour.md stays tied to the code", () => {
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });
 
-  test("every pin names an existing file, and its text when given", () => {
+  test("every pin names an existing file in a pin root, and its text when given", () => {
     const broken: string[] = [];
     for (const row of rows) {
       for (const pin of pins(row.pinned)) {
@@ -127,6 +178,28 @@ describe("docs/behaviour.md stays tied to the code", () => {
       .filter((row) => /^yes\b/i.test(row.today) && pins(row.pinned).length === 0)
       .map((row) => row.id);
     expect(wrong).toEqual([]);
+  });
+
+  test("every row names a test", () => {
+    expect(rows.filter((row) => pins(row.pinned).length === 0).map((row) => row.id)).toEqual([]);
+  });
+
+  test("a pin that names a row by its tag names its own row", () => {
+    const wrong = rows.flatMap((row) =>
+      pins(row.pinned)
+        .flatMap((pin) => [...(pin.text ?? "").matchAll(rowTag)].map(([, id]) => ({ pin, id })))
+        .filter(({ pin, id }) => id !== row.id || tagsIn(pin.file).every((tag) => tag !== id))
+        .map(({ pin, id }) => `${row.id}: ${pin.file} pins behaviour ${id}`),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  test("every test tagged with a row is pinned by that row", () => {
+    const pinnedFiles = new Map(rows.map((row) => [row.id, new Set(pins(row.pinned).map((pin) => pin.file))]));
+    const unpinned = taggedFiles().flatMap(({ file, ids }) =>
+      ids.filter((id) => pinnedFiles.get(id)?.has(file) !== true).map((id) => `${file}: behaviour ${id}`),
+    );
+    expect(unpinned).toEqual([]);
   });
 
   test("every registered command appears in the table", () => {

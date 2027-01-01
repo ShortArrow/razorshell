@@ -3,17 +3,38 @@
 Every action a razorshell user can take, against the states that
 change its outcome, written as the user expects it. **Pinned** names
 the tests that fail if the behaviour breaks, each a backticked repo
-path, optionally followed by `: ` and text the file must contain;
-*none* marks a cell still to pin. **Today** says whether the extension
-does what Then says: *yes*, *no* (a defect), *undecided* where the
-intended behaviour is not yet specified, or *unchecked* where it is
-specified but nobody has yet looked.
+path, optionally followed by `: ` and text the file must contain. Every
+row pins at least one test. A test may name the row it pins by writing
+`behaviour <id>`, but this is optional. **Today** says whether the
+extension does what Then says: *yes*, *no* (a defect), *undecided*
+where the intended behaviour is not yet specified, or *unchecked* where
+it is specified but nobody has yet looked.
 
-`test/behaviour.test.ts` fails when a pin stops resolving, when a row
-reads yes without a pin, when a registered command or default chord is
-missing from the table, or when the table writes a chord that is not a
-default. It cannot check that a pinned test asserts the row's Then,
-nor that a whole-file pin still holds the test that mattered.
+`test/behaviour.test.ts` fails when the table is empty or a row is
+malformed (it lacks an id like K4 or does not have exactly six cells),
+when a table (a block between blank lines) lacks the exact header and
+separator used below, when any later line in it does not start with
+`| <id> |`,
+when an id repeats, when a pin stops resolving, when a row pins no test,
+when a pin names a file outside the pin roots, or when a pin's
+`behaviour <id>` text names another row or a tag its file does not carry
+exactly (so `behaviour K1` does not match `behaviour K11`). The pin roots
+are top-level `test/*.test.ts`, `tests/**/*.spec.ts`, and top-level
+`src/ui/*.stories.tsx`. A row that pins a file, with any text or none,
+satisfies every tag in that file that names that row; the gate file itself is not scanned.
+It also fails when a tagged file under the pin roots is not pinned by its
+row, when a registered command is missing from Given, When or Then, or
+when a chord in Given, When, Then or Today is not a default. Registered
+commands are found by substring matching, using the default chord or,
+when unassigned, the label, so `Alt+Backspace` satisfies `Alt+B` there.
+The chord check extracts whole chords and tests exact membership among
+defaults. It only checks chords followed by whitespace, `|`, comma,
+semicolon, `)`, a sentence-ending period, or cell end, and whose key
+does not start with a digit; chords written otherwise, such as in
+backticks, before a colon, or `Ctrl+1`, are not checked. Tagged files
+outside the pin roots are not scanned. It cannot check that a pinned or
+tagged test asserts the row's Then, nor that a whole-file pin still
+holds the test that mattered.
 
 ## Each command
 
@@ -44,7 +65,7 @@ nor that a whole-file pin still holds the test that mattered.
 | K8 | a non-empty selection | the user presses Ctrl+Y | the yanked text replaces the selection | `test/yank.test.ts: behaviour K8` | yes |
 | K9 | a kill or a case change just ran | the user presses Ctrl+Shift+_ or Ctrl+/, or the browser's own undo | the field returns to its state before it | `tests/e2e/extension.spec.ts` (Ctrl+Shift+_ and Ctrl+/ after a kill; the browser's undo after Alt+U), `tests/e2e/extension.spec.ts: behaviour K9` (the browser's undo after Alt+L, Alt+C, Alt+T), `tests/firefox/extension.spec.ts: behaviour K9` (the same in Firefox) | yes |
 | K10 | IME composition in progress | the user presses a bound chord | the chord reaches the IME, the field is untouched | `test/hardening.test.ts`, `test/richtexthint.test.ts` | yes |
-| K11 | IME composition in progress | the user presses Ctrl+W or Ctrl+T | the field is untouched | `tests/e2e/extension.spec.ts: behaviour K11` | yes |
+| K11 | IME composition in progress | the user presses Ctrl+W or Ctrl+T | the field is untouched | `test/composition.test.ts: behaviour K11` (the composition state, not the field), `tests/e2e/extension.spec.ts: behaviour K11` | yes |
 | K12 | a script on the page dispatches a key event | — | razorshell does nothing | `tests/e2e/extension.spec.ts: synthetic key events are ignored` | yes |
 | K13 | the page has already called preventDefault on the key | the user presses a bound chord | razorshell still runs the chord, because the user chose the chord and the page only cancelled its own default | `test/dispatch.test.ts: behaviour K13`, `tests/e2e/extension.spec.ts: behaviour K13` | yes |
 | K14 | the field has a maxlength shorter than the yanked text | the user presses Ctrl+Y | the field holds at most maxlength characters | `tests/e2e/extension.spec.ts: behaviour K14` | yes |
