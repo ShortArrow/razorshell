@@ -75,7 +75,7 @@ describe("behaviour K4: given a readonly field, when a motion chord is pressed, 
 });
 
 describe("Alt+T with fewer than two words still consumes the key @C1.17", () => {
-  test.each(["", "solo", "solo   "])("Alt+T in %j leaves the field alone and keeps the key from the page", (value) => {
+  test.each(["", "solo", "solo   "])("Alt+T in %j leaves the field alone and cancels the key's default action", (value) => {
     const input = document.createElement("input");
     input.type = "text";
     input.value = value;

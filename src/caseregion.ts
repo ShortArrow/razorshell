@@ -131,9 +131,10 @@ function capitalizeRuns(slice: string): string {
  * Returns null when there is nothing to transpose, which the caller must treat
  * as "consume the key and leave the field alone" rather than as an error.
  *
- * The words are looked for on the caret's line only, as readline's single-line
- * buffer bounds them: in a textarea a line with fewer than two words is refused
- * even when the lines around it hold words.
+ * The words are looked for on the caret's line only: a textarea line is treated
+ * as one command line, so a line with fewer than two words is refused even when
+ * the lines around it hold words. readline itself would swap across a newline
+ * in its buffer; the README promises the line-bounded behaviour.
  */
 export function transposeWordsEdit(value: string, caret: number): CaseEdit | null {
   const point = clamp(caret, value.length);
