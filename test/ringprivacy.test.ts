@@ -46,7 +46,10 @@ function killEveryWay(): void {
   operation.killWholeField(makeInput("hello world", 3));
   const field = makeInput("", 0);
   operation.yank(field);
+  const yanked = field.value;
   operation.yankPop(field);
+  expect(yanked).not.toBe("");
+  expect(field.value).not.toBe(yanked);
 }
 
 describe("the kill ring keeps to itself @C1.15", () => {

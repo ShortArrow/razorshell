@@ -2221,6 +2221,25 @@ test.describe("killed text can be yanked back @C1.15", () => {
     expect((await fieldState(input())).value).toBe(before);
   });
 
+  test("a kill leaves the clipboard and extension storage alone", async () => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+    await freshFrame();
+    await page.evaluate(() => navigator.clipboard.writeText("copied before the kill"));
+    await typeFresh("ring only secret");
+    await caretTo(0);
+    await page.keyboard.press("Control+k");
+    expect((await fieldState(input())).value).toBe("");
+
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("copied before the kill");
+    const stored = await optionsPage.evaluate(async () =>
+      JSON.stringify([
+        await chrome.storage.local.get(null),
+        await chrome.storage.sync.get(null),
+        await chrome.storage.session.get(null),
+      ]),
+    );
+    expect(stored).not.toContain("ring only secret");
+  });
   test("denying the page clears the ring", async () => {
     await freshFrame();
     await typeFresh("disposable");
