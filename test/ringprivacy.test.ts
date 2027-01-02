@@ -44,6 +44,9 @@ function killEveryWay(): void {
   operation.killWord(makeInput("hello world", 0));
   operation.backwardKillWord(makeInput("hello world", 11));
   operation.killWholeField(makeInput("hello world", 3));
+  const chained = makeInput("one two three", 13);
+  operation.backwardKillWord(chained);
+  operation.backwardKillWord(chained);
   const field = makeInput("", 0);
   operation.yank(field);
   const yanked = field.value;

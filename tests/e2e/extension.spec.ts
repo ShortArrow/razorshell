@@ -2239,6 +2239,8 @@ test.describe("killed text can be yanked back @C1.15", () => {
       ]),
     );
     expect(stored).not.toContain("ring only secret");
+    const pageStored = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+    expect(pageStored).not.toContain("ring only secret");
   });
   test("denying the page clears the ring", async () => {
     await freshFrame();
