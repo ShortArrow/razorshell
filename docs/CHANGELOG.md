@@ -26,6 +26,9 @@ Design rationale lives in [docs/decisions](decisions/README.md).
 
 ### Fixed
 
+- In a textarea, Alt+T looks for the two words on the caret's line
+  only; a line with fewer than two words no longer swaps words across
+  a line break.
 - Ctrl+W and Ctrl+T during an IME composition leave the field alone,
   instead of deleting the text still being composed.
 - Ctrl+F and Ctrl+B step over a whole emoji or other grapheme

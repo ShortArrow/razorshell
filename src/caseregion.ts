@@ -130,8 +130,27 @@ function capitalizeRuns(slice: string): string {
  *
  * Returns null when there is nothing to transpose, which the caller must treat
  * as "consume the key and leave the field alone" rather than as an error.
+ *
+ * The words are looked for on the caret's line only, as readline's single-line
+ * buffer bounds them: in a textarea a line with fewer than two words is refused
+ * even when the lines around it hold words.
  */
 export function transposeWordsEdit(value: string, caret: number): CaseEdit | null {
+  const point = clamp(caret, value.length);
+  const lineStart = cursor.getTopOfLine(value, point);
+  const lineEnd = cursor.getEndOfLine(value, point);
+  const edit = transposeWordsInLine(value.slice(lineStart, lineEnd), point - lineStart);
+  if (edit === null) return null;
+  return {
+    start: edit.start + lineStart,
+    end: edit.end + lineStart,
+    text: edit.text,
+    caret: edit.caret + lineStart,
+  };
+}
+
+/** `transposeWordsEdit` over a value that holds a single line. */
+function transposeWordsInLine(value: string, caret: number): CaseEdit | null {
   const point = clamp(caret, value.length);
 
   const w2End = cursor.getEndOfWord(value, point);
