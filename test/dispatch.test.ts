@@ -73,3 +73,18 @@ describe("behaviour K4: given a readonly field, when a motion chord is pressed, 
     input.remove();
   });
 });
+
+describe("Alt+T with fewer than two words still consumes the key @C1.17", () => {
+  test.each(["", "solo", "solo   "])("Alt+T in %j leaves the field alone and keeps the key from the page", (value) => {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = value;
+    document.body.append(input);
+    input.setSelectionRange(value.length, value.length);
+    const event = new KeyboardEvent("keydown", { key: "t", altKey: true, cancelable: true });
+    dispatchKey(event, input, defaultKeymap);
+    expect(input.value).toBe(value);
+    expect(event.defaultPrevented).toBe(true);
+    input.remove();
+  });
+});
