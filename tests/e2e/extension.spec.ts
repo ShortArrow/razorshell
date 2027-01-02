@@ -2230,6 +2230,23 @@ test.describe("killed text can be yanked back @C1.15", () => {
     await page.keyboard.press("Control+k");
     expect((await fieldState(input())).value).toBe("");
 
+    await optionsPage.evaluate(() => chrome.storage.sync.set({ enableContentEditable: true }));
+    await page.waitForTimeout(500);
+    await page.evaluate(() => {
+      const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+      div.textContent = "rich only secret";
+      div.focus();
+      const range = document.createRange();
+      range.setStart(div.firstChild!, 0);
+      range.collapse(true);
+      window.getSelection()!.removeAllRanges();
+      window.getSelection()!.addRange(range);
+    });
+    await page.keyboard.press("Control+k");
+    expect(
+      await page.evaluate(() => document.querySelector('[contenteditable="true"]')!.textContent),
+    ).not.toContain("rich only secret");
+
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("copied before the kill");
     const stored = await optionsPage.evaluate(async () =>
       JSON.stringify([
@@ -2239,8 +2256,10 @@ test.describe("killed text can be yanked back @C1.15", () => {
       ]),
     );
     expect(stored).not.toContain("ring only secret");
+    expect(stored).not.toContain("rich only secret");
     const pageStored = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
     expect(pageStored).not.toContain("ring only secret");
+    expect(pageStored).not.toContain("rich only secret");
   });
   test("denying the page clears the ring", async () => {
     await freshFrame();

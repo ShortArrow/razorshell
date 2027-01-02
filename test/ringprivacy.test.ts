@@ -20,11 +20,16 @@ function makeInput(value: string, caret: number): HTMLInputElement {
 
 const clipboardWrite = vi.fn(() => Promise.resolve());
 const storageSet = vi.fn(() => Promise.resolve());
+const pageStorageSet = vi.fn();
 
 beforeEach(() => {
   clearRing();
   clipboardWrite.mockClear();
   storageSet.mockClear();
+  pageStorageSet.mockClear();
+  const pageArea = { setItem: pageStorageSet, getItem: vi.fn(() => null), removeItem: vi.fn(), clear: vi.fn() };
+  vi.stubGlobal("localStorage", pageArea);
+  vi.stubGlobal("sessionStorage", pageArea);
   vi.stubGlobal("navigator", {
     ...navigator,
     clipboard: { writeText: clipboardWrite, write: clipboardWrite },
@@ -64,5 +69,11 @@ describe("the kill ring keeps to itself @C1.15", () => {
   test("no kill or yank writes to extension storage", () => {
     killEveryWay();
     expect(storageSet).not.toHaveBeenCalled();
+  
+  });
+
+  test("no kill or yank writes to the page's own storage", () => {
+    killEveryWay();
+    expect(pageStorageSet).not.toHaveBeenCalled();
   });
 });
