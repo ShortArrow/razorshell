@@ -2221,6 +2221,46 @@ test.describe("killed text can be yanked back @C1.15", () => {
     expect((await fieldState(input())).value).toBe(before);
   });
 
+  test("a kill leaves the clipboard and extension storage alone", async () => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+    await freshFrame();
+    await page.evaluate(() => navigator.clipboard.writeText("copied before the kill"));
+    await typeFresh("ring only secret");
+    await caretTo(0);
+    await page.keyboard.press("Control+k");
+    expect((await fieldState(input())).value).toBe("");
+
+    await optionsPage.evaluate(() => chrome.storage.sync.set({ enableContentEditable: true }));
+    await page.waitForTimeout(500);
+    await page.evaluate(() => {
+      const div = document.querySelector<HTMLElement>('[contenteditable="true"]')!;
+      div.textContent = "rich only secret";
+      div.focus();
+      const range = document.createRange();
+      range.setStart(div.firstChild!, 0);
+      range.collapse(true);
+      window.getSelection()!.removeAllRanges();
+      window.getSelection()!.addRange(range);
+    });
+    await page.keyboard.press("Control+k");
+    expect(
+      await page.evaluate(() => document.querySelector('[contenteditable="true"]')!.textContent),
+    ).not.toContain("rich only secret");
+
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("copied before the kill");
+    const stored = await optionsPage.evaluate(async () =>
+      JSON.stringify([
+        await chrome.storage.local.get(null),
+        await chrome.storage.sync.get(null),
+        await chrome.storage.session.get(null),
+      ]),
+    );
+    expect(stored).not.toContain("ring only secret");
+    expect(stored).not.toContain("rich only secret");
+    const pageStored = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+    expect(pageStored).not.toContain("ring only secret");
+    expect(pageStored).not.toContain("rich only secret");
+  });
   test("denying the page clears the ring", async () => {
     await freshFrame();
     await typeFresh("disposable");
