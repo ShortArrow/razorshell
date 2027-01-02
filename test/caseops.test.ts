@@ -294,6 +294,12 @@ describe("transposeWordsEdit drags the earlier word past the later @C1.17", () =
     expect(transposeWordsEdit("hello", 2)).toBeNull();
   });
 
+  test("a line with one word is refused even when other lines hold words", () => {
+    expect(transposeWordsEdit("one\ntwo", 3)).toBeNull();
+    expect(transposeWordsEdit("one\ntwo", 7)).toBeNull();
+    expect(transposeWordsEdit("a b\n\nc", 4)).toBeNull();
+  });
+
   test("an empty value is refused", () => {
     expect(transposeWordsEdit("", 0)).toBeNull();
   });
