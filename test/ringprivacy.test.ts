@@ -69,7 +69,7 @@ describe("the kill ring keeps to itself @C1.15", () => {
   test("no kill or yank writes to extension storage", () => {
     killEveryWay();
     expect(storageSet).not.toHaveBeenCalled();
-  
+
   });
 
   test("no kill or yank writes to the page's own storage", () => {
